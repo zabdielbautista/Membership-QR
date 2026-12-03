@@ -1,0 +1,29 @@
+- [✅] Create Google Sheet for Database
+- [✅] Setup Pending Registrations, Official Members, and Admin Logs tabs
+- [✅] Setup Apps Script project and connect to Google Sheet
+- [✅] Store Brevo API key securely in Script Properties
+- [ ] Make public student registration form
+- [ ] Add mobile-friendly UI for QR code scanning
+- [ ] Add Course dropdown and input validations
+- [ ] Connect form submission to Apps Script backend
+- [ ] Add auto-capitalization logic on form data (except email)
+- [ ] Add duplicate check function for Name and Email
+- [ ] Show "You are already registered." on duplicate error
+- [ ] Create Admin Panel page
+- [ ] Add admin authentication/login screen
+- [ ] Prevent normal users from accessing Admin Panel links
+- [ ] Make pending registrations table for Admin
+- [ ] Add Merch Purchase confirmation checkbox for Admin
+- [ ] Add Approve button (Save to Members + Send Email)
+- [ ] Add Reject button
+- [ ] Create Gmail sender for Brevo and verify it
+- [ ] Write UrlFetchApp function to trigger Brevo API email
+- [ ] Send automated "Officially Registered" confirmation email
+- [ ] Test full flow from form submission to approval
+- [ ] Test duplicate prevention and error messages
+- [ ] Test Brevo email delivery (free tier limit 300/day)
+- [ ] Deploy web app
+- [ ] Generate and test QR code
+- [ ] Final production check before launch
+
+note: reusable ito every membership cycle. since free tier ng brevo is 300 emails per day, i-monitor lang yung limits kapag madaming students. ingat din sa pag expose ng admin dashboard links, password must be set in Apps Script properties.

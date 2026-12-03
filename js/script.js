@@ -1,0 +1,236 @@
+/* ===== Config: your Apps Script URL ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbytL1vLigVigedwOld8dXbAFT74UY5MIdeAryReJupF7rmWcTZbhRuaMjfrnR1rK273eQ/exec';
+
+async function api(action, data = {}) {
+  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ ...data, action }) });
+  return res.json();
+}
+
+/* ===== Public registration page ===== */
+function initRegistration() {
+  const f = document.getElementById('f'), msg = document.getElementById('msg'), go = document.getElementById('go');
+  const vf = document.getElementById('vf'), vmsg = document.getElementById('vmsg'), vgo = document.getElementById('vgo');
+  let savedFormData = {};
+
+  function fail(text, isVerify = false) {
+    if (isVerify) {
+      vmsg.textContent = text;
+      vgo.disabled = false; vgo.textContent = 'Verify & Register';
+    } else {
+      msg.textContent = text;
+      go.disabled = false; go.textContent = 'Submit registration';
+    }
+  }
+
+  const fill = (id, items) => items.forEach(v => document.getElementById(id).add(new Option(v, v)));
+  fetch(API_URL + '?action=config')
+    .then(r => r.json())
+    .then(c => { fill('year', c.years); fill('course', c.courses); })
+    .catch(() => fail('Could not load the form. Refresh the page.'));
+
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    msg.textContent = '';
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    go.disabled = true; go.textContent = 'Sending code...';
+    
+    savedFormData = Object.fromEntries(new FormData(f));
+    
+    try {
+      const r = await api('register', savedFormData);
+      if (r.ok && r.needVerify) {
+        document.getElementById('formwrap').hidden = true;
+        document.getElementById('verifywrap').hidden = false;
+        document.getElementById('v-email').textContent = r.email;
+      } else {
+        fail(r.message);
+      }
+    } catch (x) {
+      fail('Could not submit. Check your connection and try again.');
+    }
+  });
+
+  vf.addEventListener('submit', async e => {
+    e.preventDefault();
+    vmsg.textContent = '';
+    vgo.disabled = true; vgo.textContent = 'Verifying...';
+    
+    const verifyData = { ...savedFormData, otp: vf.querySelector('[name="otp"]').value };
+    
+    try {
+      const r = await api('verify', verifyData);
+      if (r.ok) {
+        document.getElementById('verifywrap').hidden = true;
+        document.getElementById('done').hidden = false;
+      } else {
+        fail(r.message, true);
+      }
+    } catch (x) {
+      fail('Could not verify. Check your connection and try again.', true);
+    }
+  });
+}
+
+/* ===== Admin panel ===== */
+function initAdmin() {
+  let T = ''; 
+  let savedName = '';
+  const $ = id => document.getElementById(id);
+  
+  const note = (t, good) => { 
+    $('dm').textContent = t; 
+    $('dm').style.color = good ? 'var(--ok)' : 'var(--bad)'; 
+  };
+
+  function signedOut(text) {
+    T = ''; $('dash').hidden = true; $('login').hidden = false; 
+    $('login-wrap').hidden = false; $('2fa-wrap').hidden = true;
+    $('lm').textContent = text || '';
+  }
+  function expired(r) {
+    if (r.expired) { signedOut(r.message); return true; }
+    return false;
+  }
+
+  // 1. Password check
+  $('lf').onsubmit = async e => {
+    e.preventDefault(); $('lm').textContent = '';
+    $('si').disabled = true; $('si').textContent = 'Signing in...';
+    savedName = $('n').value.trim();
+    
+    try {
+      const r = await api('login', { name: savedName, password: $('p').value });
+      if (!r.ok) { $('lm').textContent = r.message; return; }
+      
+      if (r.need2FA) {
+        $('login-wrap').hidden = true;
+        $('2fa-wrap').hidden = false;
+      }
+    } catch (x) { $('lm').textContent = 'Could not sign in. Try again.'; }
+    finally { $('si').disabled = false; $('si').textContent = 'Sign in'; }
+  };
+
+  // 2. 2FA check
+  $('v2faf').onsubmit = async e => {
+    e.preventDefault(); $('2fam').textContent = '';
+    $('v2fabtn').disabled = true; $('v2fabtn').textContent = 'Verifying...';
+    
+    try {
+      const r = await api('verify2FA', { name: savedName, otp: $('otp').value });
+      if (!r.ok) { $('2fam').textContent = r.message; return; }
+      
+      T = r.token; $('who').textContent = savedName; $('p').value = '';
+      $('login').hidden = true; $('dash').hidden = false; note('', true);
+      switchTab('pending');
+    } catch (x) { $('2fam').textContent = 'Could not verify. Try again.'; }
+    finally { $('v2fabtn').disabled = false; $('v2fabtn').textContent = 'Verify & Enter'; }
+  };
+
+  $('backbtn').onclick = () => { $('2fa-wrap').hidden = true; $('login-wrap').hidden = false; $('otp').value = ''; $('2fam').textContent = ''; };
+  $('tg').onclick = () => { const show = $('p').type === 'password'; $('p').type = show ? 'text' : 'password'; $('tg').textContent = show ? 'Hide' : 'Show'; $('tg').setAttribute('aria-pressed', show); };
+  $('lo').onclick = () => { api('logout', { token: T }).catch(() => {}); signedOut(); };
+  
+  // TAB LOGIC
+  $('tab-pending').onclick = () => switchTab('pending');
+  $('tab-members').onclick = () => switchTab('members');
+  $('rf').onclick = () => switchTab($('view-pending').hidden ? 'members' : 'pending');
+
+  function switchTab(type) {
+    note('', true);
+    if (type === 'pending') {
+      $('tab-pending').style.background = '#101436'; $('tab-pending').style.color = 'white'; $('tab-pending').className = 'sm primary';
+      $('tab-members').style.background = 'transparent'; $('tab-members').style.color = 'var(--ink)'; $('tab-members').className = 'sm ghost';
+      $('view-pending').hidden = false; $('view-members').hidden = true;
+      loadPending();
+    } else {
+      $('tab-members').style.background = '#101436'; $('tab-members').style.color = 'white'; $('tab-members').className = 'sm primary';
+      $('tab-pending').style.background = 'transparent'; $('tab-pending').style.color = 'var(--ink)'; $('tab-pending').className = 'sm ghost';
+      $('view-members').hidden = false; $('view-pending').hidden = true;
+      loadMembers();
+    }
+  }
+
+  // LOAD PENDING
+  async function loadPending() {
+    $('rows-pending').replaceChildren(); $('cnt-pending').textContent = 'Loading...';
+    try {
+      const r = await api('pending', { token: T });
+      if (expired(r)) return;
+      if (!r.ok) { note(r.message, false); return; }
+      
+      $('cnt-pending').textContent = r.rows.length ? r.rows.length + ' waiting' : 'All caught up';
+      $('empty-pending').hidden = r.rows.length > 0;
+      
+      r.rows.forEach(row => {
+        const tr = document.createElement('tr');
+        [row.name, row.year, row.section, row.course, row.email].forEach(v => {
+          const td = document.createElement('td'); td.textContent = v; tr.append(td);
+        });
+        const chk = document.createElement('input'); chk.type = 'checkbox';
+        const ok = document.createElement('button'); ok.textContent = 'Approve'; ok.className = 'sm ok'; ok.disabled = true;
+        const no = document.createElement('button'); no.textContent = 'Reject'; no.className = 'sm bad';
+        
+        chk.onchange = () => { ok.disabled = !chk.checked; };
+        ok.onclick = () => actPending(tr, 'approve', row, chk.checked);
+        no.onclick = () => { if (confirm('Reject ' + row.name + '?')) actPending(tr, 'reject', row, false); };
+        
+        const c1 = document.createElement('td'), c2 = document.createElement('td');
+        c1.append(chk); c2.append(ok, no); tr.append(c1, c2);
+        $('rows-pending').append(tr);
+      });
+    } catch (x) { note('Could not load registrations.', false); }
+  }
+
+  async function actPending(tr, action, row, merch) {
+    tr.querySelectorAll('button,input').forEach(el => el.disabled = true);
+    try {
+      const res = await api(action, { token: T, id: row.id, merch });
+      if (expired(res)) return;
+      if (!res.ok) note(res.message, false);
+      else if (action === 'reject') note(row.name + ' rejected.', true);
+      else if (res.emailSent) note(row.name + ' approved. Email sent.', true);
+      else note(row.name + ' approved, but email failed.', false);
+    } catch (x) { note('Connection error.', false); }
+    loadPending();
+  }
+
+  // LOAD MEMBERS
+  async function loadMembers() {
+    $('rows-members').replaceChildren(); $('cnt-members').textContent = 'Loading...';
+    try {
+      const r = await api('members', { token: T });
+      if (expired(r)) return;
+      if (!r.ok) { note(r.message, false); return; }
+      
+      $('cnt-members').textContent = r.rows.length + ' members';
+      $('empty-members').hidden = r.rows.length > 0;
+      
+      r.rows.forEach(row => {
+        const tr = document.createElement('tr');
+        [row.name, row.year, row.section, row.course, row.email, row.approvedBy].forEach(v => {
+          const td = document.createElement('td'); td.textContent = v; tr.append(td);
+        });
+        
+        const btnResend = document.createElement('button'); btnResend.textContent = 'Resend Email'; btnResend.className = 'sm ghost';
+        btnResend.onclick = () => actResend(btnResend, row);
+        
+        const c = document.createElement('td'); c.append(btnResend); tr.append(c);
+        $('rows-members').append(tr);
+      });
+    } catch (x) { note('Could not load members.', false); }
+  }
+
+  async function actResend(btn, row) {
+    btn.disabled = true; btn.textContent = 'Sending...';
+    try {
+      const res = await api('resend', { token: T, email: row.email });
+      if (expired(res)) return;
+      if (res.ok && res.sent) note('Email resent to ' + row.name, true);
+      else note('Failed to resend email.', false);
+    } catch (x) { note('Connection error.', false); }
+    finally { btn.disabled = false; btn.textContent = 'Resend Email'; }
+  }
+}
+
+if (document.getElementById('f')) initRegistration();
+if (document.getElementById('lf')) initAdmin();
