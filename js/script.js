@@ -1,15 +1,15 @@
 /* ===== Config ===== */
-// PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+// PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (ends in /exec)
 const API_URL = 'https://script.google.com/macros/s/AKfycbytL1vLigVigedwOld8dXbAFT74UY5MIdeAryReJupF7rmWcTZbhRuaMjfrnR1rK273eQ/exec';
 
 async function api(action, data = {}) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 seconds for Brevo
+  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s for Brevo
 
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
-      // This specific header avoids the CORS preflight block
+      // CRITICAL: text/plain avoids the CORS block
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ ...data, action }),
       signal: controller.signal,
