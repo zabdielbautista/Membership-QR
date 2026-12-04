@@ -46,15 +46,15 @@ function setup() {
   });
 }
 
-/*
- * NOTE: ContentService.TextOutput has NO setHeader()/setHeaders() method.
- * A POST with Content-Type: text/plain is a "simple request" (no preflight),
- * and Google's web-app host already responds with Access-Control-Allow-Origin: *.
- * So we just return the JSON — no manual CORS headers needed.
- */
 const json_ = o =>
   ContentService.createTextOutput(JSON.stringify(o))
     .setMimeType(ContentService.MimeType.JSON);
+
+// Handle CORS preflight (Crucial for direct browser calls)
+function doOptions(e) {
+  return ContentService.createTextOutput('')
+    .setMimeType(ContentService.MimeType.TEXT);
+}
 
 function doGet(e) {
   const cfg = e && e.parameter && e.parameter.action === 'config';
@@ -152,7 +152,9 @@ function submitRegistration(f) {
 
     if (!sent) return { ok: false, message: 'Could not send verification email. Check Brevo API Key or Sender Email.' };
     return { ok: true, needVerify: true, email: d.email };
-  } finally { lock.releaseLock(); }
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function verifyRegistration(f) {
@@ -176,7 +178,9 @@ function verifyRegistration(f) {
     log_('REGISTER_VERIFIED', d.email);
     cache.remove('otp_' + d.email);
     return { ok: true };
-  } finally { lock.releaseLock(); }
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ---------- admin: auth with 2FA ---------- */

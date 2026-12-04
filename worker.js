@@ -3,46 +3,54 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/api') {
-      const gasUrl = (env.GAS_API_URL || '').trim(); 
+      const gasUrl = (env.GAS_API_URL || '').trim();
 
       if (!gasUrl) {
-        return new Response(JSON.stringify({ ok: false, message: "Missing GAS_API_URL secret" }), { 
-          status: 200, headers: { 'Content-Type': 'application/json' } 
+        return new Response(JSON.stringify({ ok: false, message: "Missing GAS_API_URL" }), {
+          status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
         });
       }
 
       try {
         const targetUrl = new URL(gasUrl);
-        targetUrl.search = url.search; 
+        targetUrl.search = url.search;
 
-        const fetchOptions = {
+        // 1. Send the initial request to Google
+        let response = await fetch(targetUrl.toString(), {
           method: request.method,
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        };
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8',
+            'Accept': 'application/json'
+          },
+          body: request.method === 'POST' ? await request.text() : null,
+          redirect: 'manual' // <--- STOP CLOUDFLARE FROM AUTO-FOLLOWING
+        });
 
-        if (request.method === 'POST') {
-          fetchOptions.body = await request.text();
-        }
-
-        // 1. Fetch WITHOUT following the redirect
-        let response = await fetch(targetUrl.toString(), { ...fetchOptions, redirect: 'manual' });
-
-        // 2. Manually catch Google's redirect and re-send the POST data
-        if (response.status === 302) {
+        // 2. If Google gives a redirect (302), we MUST follow it with a GET request
+        if (response.status >= 300 && response.status < 400) {
           const redirectUrl = response.headers.get('Location');
-          response = await fetch(redirectUrl, fetchOptions);
+          if (redirectUrl) {
+            // Send a clean GET request to the new URL
+            response = await fetch(redirectUrl, {
+              method: 'GET',
+              headers: { 'Accept': 'application/json' }
+            });
+          }
         }
 
-        const text = await response.text();
+        const data = await response.text();
 
-        return new Response(text, {
+        return new Response(data, {
           status: 200,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*'
+          }
         });
 
       } catch (err) {
-        return new Response(JSON.stringify({ ok: false, message: "Worker Fetch Error: " + err.message }), {
-          status: 200, headers: { 'Content-Type': 'application/json' }
+        return new Response(JSON.stringify({ ok: false, message: "Worker Catch Error: " + err.message }), {
+          status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
         });
       }
     }
