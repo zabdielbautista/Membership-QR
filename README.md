@@ -1,60 +1,69 @@
-Web-Based System Overview
-User Flow
-We will pre-register students beforehand.
+# Algorithm Knights Membership System
 
-We provide a QR code for students to scan.
+A web-based system for student registration and membership approval, built to be reusable for every membership cycle.
 
-Scanning the QR code directs students to a form they need to fill out.
+## System Overview
 
-After submitting the form, their registration must be approved by us through the Admin Panel.
+### User Flow
+1. Students scan the provided QR code, which directs them to the public registration form.
+2. Students fill out the form (Name, Year Level, Section, Course, Email).
+3. The system sends a 6-digit OTP to the student's email for **verification**.
+4. After verification, the registration is placed in the "Pending Registrations" tab.
+5. On membership day, students must purchase at least 1 merch item.
+6. An officer approves the registration via the Admin Panel.
+7. Upon approval, data is moved to the "Official Members" tab, and the student receives an "Officially Registered" email via Brevo.
 
-Once approved:
+## 🔑 Testing & Access Information
 
-Their data is saved to Google Sheets.
+Use the following credentials to test the system and receive emails.
 
-They receive an email confirming that they are officially registered as a member.
+**1. Gmail Account (For Receiving OTPs & Brevo Sender):**
+- **Email:** `algorithmknights877@gmail.com`
+- **Password:** `gozonbautista6969`
 
-Admin Panel
-The Admin Panel is used for approval of student registrations.
+**2. Admin Panel Login:**
+- **URL (Local):** `http://127.0.0.1:3000/admin` *(or your local folder path)*
+- **URL (Live/GitHub):** `https://<your-username>.github.io/Membership-QR/admin/`
+- **Password:** `admin123`
 
-Students are required to purchase at least 1 merch item before their membership can go through and be saved to the database.
+*(⚠️ Security Reminder: Remember to change `admin123` in the Apps Script Properties before the actual launch.)*
 
-On the actual membership day, we will simply approve their registration after they make their purchase.
+## Tech Stack
+- **Frontend:** HTML5, CSS, JavaScript (Vanilla)
+- **Backend:** Google Apps Script (Web App)
+- **Database:** Google Sheets (Pending Registrations, Official Members, Admin Logs)
+- **Email Sender:** Brevo (via API)
+- **Security:** Session tokens, 2FA for Admins, OTP for Students, Server-side validation.
 
-Sustainability and Security Considerations
-I thought this could be a sustainable website, so every membership cycle can just use this system.
+## Setup Instructions (For New Cycles)
 
-Brevo’s free tier allows up to 300 emails per day.
+### 1. Google Sheet Setup
+- Create a new Google Sheet.
+- Create three tabs: `Pending Registrations`, `Official Members`, and `Admin Logs`.
+- Paste the headers exactly as defined in `code.gs`.
 
-It should work even with a regular Gmail account.
+### 2. Apps Script Setup
+- Open Extensions > Apps Script.
+- Paste the contents of `code.gs`.
+- Run the `setup()` function once to format the sheets.
+- **Script Properties:** Go to Project Settings > Script Properties and add:
+  - `ADMIN_PASSWORD`: `admin123` *(Change for production)*
+  - `BREVO_API_KEY`: Your Brevo API key.
+  - `SENDER_EMAIL`: `algorithmknights877@gmail.com`
 
-Security measures should also be included.
+### 3. Brevo Setup
+- Create a Brevo account.
+- Verify your Gmail address (`algorithmknights877@gmail.com`) as a sender.
+- Generate an API key (v3).
 
-Normal users should not be able to access our Admin Dashboard links.
+### 4. Deployment (Web App)
+- Deploy > New Deployment.
+- Select type: **Web App**.
+- Execute as: **Me**.
+- Who has access: **Anyone**.
+- Copy the Web App URL (ends in `/exec`) and paste it into `API_URL` in `js/script.js`.
 
-Tech Stack / Tools Planned
-HTML5
-
-CSS
-
-JavaScript
-
-Google Apps Script – for the backend and database via Google Sheets, so data goes directly there
-
-Brevo – email sender tool for automated confirmation emails sent to students once they are officially members
-
---NOTES--
-
-Add a function in Google Apps Script to prevent duplicate names and Gmail addresses.
-
-It should display the script/message: “You are already registered.”
-
-Data in Google Sheets should be automatically capitalized, except for email addresses.
-
-Required data in the form:
-
-Full name
-Year level
-Section
-Course (Dropdown)
-Valid Email
+## Important Security & Sustainability Notes
+- **Brevo Free Tier:** Limited to 300 emails/day. Monitor this limit during heavy registration days.
+- **Admin Link:** Keep the Admin Panel URL (`/admin`) hidden from students. Security is enforced by the Apps Script backend, but hiding the link prevents unnecessary traffic.
+- **Session Timeout:** Admin sessions expire after 6 hours of inactivity.
