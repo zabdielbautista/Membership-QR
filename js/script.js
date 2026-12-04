@@ -56,7 +56,20 @@ function initRegistration() {
   f.addEventListener('submit', async e => {
     e.preventDefault();
     msg.textContent = '';
-    if (!f.checkValidity()) { f.reportValidity(); return; }
+    
+    // UPDATED VALIDATION FALLBACK
+    if (!f.checkValidity()) { 
+        const invalidField = f.querySelector(':invalid');
+        if (invalidField) {
+            const fieldName = invalidField.name || 'required field';
+            msg.textContent = `Please fill out the ${fieldName} field correctly.`;
+            invalidField.focus();
+        } else {
+            f.reportValidity(); 
+        }
+        return; 
+    }
+
     go.disabled = true;
     go.textContent = 'Sending code...';
 

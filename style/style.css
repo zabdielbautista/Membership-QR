@@ -212,10 +212,12 @@ body.ui {
     letter-spacing: -.02em
 }
 
+/* FIXED DESKTOP VIEWPORT ISSUE HERE */
 .split {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    min-height: 100vh
+    height: 100vh;
+    overflow: hidden; 
 }
 
 .brandpanel {
@@ -266,24 +268,26 @@ body.ui {
     gap: .7rem;
     font-weight: 800;
     font-size: 1.1rem;
-    min-width: 0; /* Fixes left-panel cut off */
+    min-width: 0; 
 }
 
-/* UPDATED MARK CLASS FOR THE IMAGE LOGO */
 .mark {
     width: 2.4rem;
     height: 2.4rem;
     border-radius: 8px;
     object-fit: contain;
     background: transparent;
-    flex-shrink: 0; /* Prevents image from pushing text away */
+    flex-shrink: 0;
 }
 
+/* FIXED DESKTOP VIEWPORT ISSUE HERE */
 .formpanel {
     display: grid;
     place-items: center;
     padding: 2rem 1.25rem;
-    background: #fff
+    background: #fff;
+    height: 100vh;
+    overflow-y: auto;
 }
 
 .formbox {
@@ -382,7 +386,6 @@ body.ui {
     font-size: 1rem
 }
 
-/* UPDATED APPBAR MARK FOR THE IMAGE LOGO */
 .appbar .mark {
     width: 2rem;
     height: 2rem;
@@ -485,10 +488,19 @@ td input[type=checkbox] {
     margin-bottom: 1rem
 }
 
+/* MOBILE FIX */
 @media (max-width:860px) {
     .split {
         grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr
+        grid-template-rows: auto 1fr;
+        height: auto; /* Overrides desktop fixed height */
+        overflow: visible;
+    }
+
+    .formpanel {
+        height: auto; /* Overrides desktop fixed height */
+        place-items: start center;
+        padding-top: 2rem
     }
 
     .brandpanel {
@@ -500,11 +512,6 @@ td input[type=checkbox] {
     .steps,
     .knight {
         display: none
-    }
-
-    .formpanel {
-        place-items: start center;
-        padding-top: 2rem
     }
 }
 
