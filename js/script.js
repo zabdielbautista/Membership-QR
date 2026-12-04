@@ -82,7 +82,8 @@ function initRegistration() {
         document.getElementById('verifywrap').hidden = false;
         document.getElementById('v-email').textContent = r.email;
       } else {
-        fail(r.message);
+        // Always show something, even if the server sent no message
+        fail(r.message || 'Something went wrong. Please refresh the page and try again.');
       }
     } catch (x) {
       console.error('Submission Error:', x);
@@ -110,7 +111,7 @@ function initRegistration() {
         document.getElementById('verifywrap').hidden = true;
         document.getElementById('done').hidden = false;
       } else {
-        fail(r.message, true);
+        fail(r.message || 'Something went wrong. Please try again.', true);
       }
     } catch (x) {
       console.error('Verification Error:', x);

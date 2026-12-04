@@ -73,7 +73,8 @@
             <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="100" placeholder="you@gmail.com" required>
           </label>
 
-          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <!-- Honeypot: renamed so Chrome autofill does not recognize and fill it -->
+          <input class="hp" name="hp_7f3k" tabindex="-1" autocomplete="off" aria-hidden="true">
           
           <p id="msg" role="alert" class="alert"></p>
           <button id="go" class="primary">Submit registration</button>

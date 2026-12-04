@@ -129,7 +129,12 @@ function isDuplicate_(d) {
 }
 
 function submitRegistration(f) {
-  if (f.website) return { ok: true }; // honeypot
+  // Honeypot: hidden field "hp_7f3k" must stay empty. Bots fill it; real people do not.
+  // Returns a visible message so a real person whose browser filled it is never left guessing.
+  if (f.hp_7f3k) {
+    return { ok: false, message: 'Something went wrong. Please refresh the page and try again.' };
+  }
+
   let d;
   try { d = validate_(f); } catch (err) { return { ok: false, message: err.message }; }
 
