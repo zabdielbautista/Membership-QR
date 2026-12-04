@@ -2,11 +2,10 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // 1. Intercept API calls
     if (url.pathname === '/api') {
-      const gasUrl = env.GAS_API_URL;
-      
-      // Check if the secret exists
+      // 1. Ensure the secret exists and has no spaces
+      const gasUrl = env.GAS_API_URL ? env.GAS_API_URL.trim() : "";
+
       if (!gasUrl) {
         return new Response(JSON.stringify({ ok: false, message: "Cloudflare Error: Missing GAS_API_URL secret." }), {
           status: 200, headers: { 'Content-Type': 'application/json' }
@@ -14,41 +13,47 @@ export default {
       }
 
       try {
-        // Build the target URL (keep the ?action=config part)
-        const targetUrl = gasUrl.trim() + url.search;
-        
+        // 2. Construct the URL properly (keeps ?action=config)
+        const targetUrl = new URL(gasUrl);
+        targetUrl.search = url.search;
+
         const fetchOptions = {
           method: request.method,
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+          redirect: 'follow', // Handles Google's 302 redirect
+          headers: {
+            'Accept': 'application/json'
+          }
         };
 
-        // Add body for POST requests
+        // 3. Handle POST requests
         if (request.method === 'POST') {
+          fetchOptions.headers['Content-Type'] = 'text/plain;charset=utf-8';
           fetchOptions.body = await request.text();
         }
 
-        // Fetch from Google Apps Script
-        const res = await fetch(targetUrl, fetchOptions);
-        const text = await res.text();
+        // 4. Fetch from Google
+        const response = await fetch(targetUrl.toString(), fetchOptions);
+        const text = await response.text();
 
+        // 5. Return to frontend with CORS headers
         return new Response(text, {
           status: 200,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*'
+          }
         });
 
       } catch (err) {
-        // If the fetch fails, return the exact error message
-        return new Response(JSON.stringify({ ok: false, message: "Cloudflare Fetch Error: " + err.message }), {
+        return new Response(JSON.stringify({ ok: false, message: "Worker Fetch Error: " + err.message }), {
           status: 200, headers: { 'Content-Type': 'application/json' }
         });
       }
     }
 
-    // 2. Serve your website files
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
-    return new Response("Cloudflare Error: Missing ASSETS binding.", { status: 200 });
+    return new Response("Not found", { status: 404 });
   }
 }
