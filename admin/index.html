@@ -6,7 +6,6 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Admin | Algorithm Knights</title>
   
-  <!-- FAVICON ADDED HERE -->
   <link rel="icon" type="image/png" href="../image/favicon.png">
   <link rel="apple-touch-icon" href="../image/favicon.png">
   
@@ -17,10 +16,9 @@
 </head>
 <body class="ui">
 
-<!-- LOGIN & 2FA SCREEN -->
 <div id="login" class="split">
   <aside class="brandpanel">
-    <div class="brand"><span class="mark" aria-hidden="true">&#9822;</span>Algorithm Knights</div>
+    <div class="brand"><img class="mark" src="../image/favicon.png" alt="Algorithm Knights Logo">Algorithm Knights</div>
     <div>
       <h2>Membership desk</h2>
       <p>Review pending registrations, confirm merch purchases, and approve new members.</p>
@@ -34,7 +32,6 @@
 
   <section class="formpanel">
     <div class="formbox">
-
       <div id="login-wrap">
         <h1>Sign in</h1>
         <p class="lead">Use your officer name and the admin password.</p>
@@ -65,15 +62,13 @@
           <button type="button" id="backbtn" class="ghost" style="margin-top: 0.5rem; width: 100%;">Back to Login</button>
         </form>
       </div>
-
     </div>
   </section>
 </div>
 
-<!-- DASHBOARD SCREEN -->
 <div id="dash" hidden>
   <header class="appbar">
-    <div class="brand"><span class="mark" aria-hidden="true">&#9822;</span>Algorithm Knights</div>
+    <div class="brand"><img class="mark" src="../image/favicon.png" alt="Algorithm Knights Logo">Algorithm Knights</div>
     <div class="user">Signed in as <b id="who"></b><button class="ghost sm" id="lo">Sign out</button></div>
   </header>
 
@@ -86,7 +81,6 @@
 
     <p id="dm" role="status" style="min-height:1.5rem; font-weight:bold; margin-bottom:1rem;"></p>
 
-    <!-- PENDING TAB -->
     <div id="view-pending">
       <div class="bar">
         <h1>Waiting for Approval</h1>
@@ -101,7 +95,6 @@
       <p id="empty-pending" class="lead" hidden>No pending registrations.</p>
     </div>
 
-    <!-- MEMBERS TAB -->
     <div id="view-members" hidden>
       <div class="bar">
         <h1>Official Members</h1>

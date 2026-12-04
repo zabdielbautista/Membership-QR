@@ -2,12 +2,22 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbytL1vLigVigedwOld8dXbAFT74UY5MIdeAryReJupF7rmWcTZbhRuaMjfrnR1rK273eQ/exec';
 
 async function api(action, data = {}) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight
-    body: JSON.stringify({ ...data, action })
-  });
-  return res.json();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight
+      body: JSON.stringify({ ...data, action }),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    return await res.json();
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
+  }
 }
 
 /* ===== Public registration page ===== */
@@ -60,7 +70,7 @@ function initRegistration() {
       }
     } catch (x) {
       console.error('Submission Error:', x);
-      fail('Could not submit. Check your connection and try again.');
+      fail('Network error or server timed out. Check Apps Script deployment.');
     }
   });
 
@@ -111,7 +121,6 @@ function initAdmin() {
     return false;
   }
 
-  // 1. Password check
   $('lf').onsubmit = async e => {
     e.preventDefault();
     $('lm').textContent = '';
@@ -134,7 +143,6 @@ function initAdmin() {
     }
   };
 
-  // 2. 2FA check
   $('v2faf').onsubmit = async e => {
     e.preventDefault();
     $('2fam').textContent = '';
@@ -173,7 +181,6 @@ function initAdmin() {
   };
   $('lo').onclick = () => { api('logout', { token: T }).catch(() => {}); signedOut(); };
 
-  // TAB LOGIC
   $('tab-pending').onclick = () => switchTab('pending');
   $('tab-members').onclick = () => switchTab('members');
   $('rf').onclick = () => switchTab($('view-pending').hidden ? 'members' : 'pending');
@@ -203,7 +210,6 @@ function initAdmin() {
     }
   }
 
-  // LOAD PENDING
   async function loadPending() {
     $('rows-pending').replaceChildren();
     $('cnt-pending').textContent = 'Loading...';
@@ -266,7 +272,6 @@ function initAdmin() {
     loadPending();
   }
 
-  // LOAD MEMBERS
   async function loadMembers() {
     $('rows-members').replaceChildren();
     $('cnt-members').textContent = 'Loading...';

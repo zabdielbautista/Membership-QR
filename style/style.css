@@ -79,7 +79,6 @@ button:focus-visible {
     outline-offset: 1px
 }
 
-/* THIS MAKES THE SYMMETRICAL LAYOUT WORK */
 .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -266,19 +265,18 @@ body.ui {
     align-items: center;
     gap: .7rem;
     font-weight: 800;
-    font-size: 1.1rem
+    font-size: 1.1rem;
+    min-width: 0; /* Fixes left-panel cut off */
 }
 
+/* UPDATED MARK CLASS FOR THE IMAGE LOGO */
 .mark {
-    display: grid;
-    place-items: center;
     width: 2.4rem;
     height: 2.4rem;
     border-radius: 8px;
-    background: var(--gold);
-    color: #101436;
-    font-size: 1.5rem;
-    line-height: 1
+    object-fit: contain;
+    background: transparent;
+    flex-shrink: 0; /* Prevents image from pushing text away */
 }
 
 .formpanel {
@@ -384,10 +382,10 @@ body.ui {
     font-size: 1rem
 }
 
+/* UPDATED APPBAR MARK FOR THE IMAGE LOGO */
 .appbar .mark {
     width: 2rem;
     height: 2rem;
-    font-size: 1.2rem
 }
 
 .user,
@@ -487,7 +485,6 @@ td input[type=checkbox] {
     margin-bottom: 1rem
 }
 
-/* ===== Mobile Responsiveness ===== */
 @media (max-width:860px) {
     .split {
         grid-template-columns: 1fr;
@@ -511,7 +508,6 @@ td input[type=checkbox] {
     }
 }
 
-/* Mobile stacking for the First/Last Name grid */
 @media (max-width: 500px) {
     .row {
         grid-template-columns: 1fr;
