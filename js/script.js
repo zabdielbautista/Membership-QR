@@ -1,9 +1,17 @@
-/* ===== Config: your Apps Script Web App URL ===== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbytL1vLigVigedwOld8dXbAFT74UY5MIdeAryReJupF7rmWcTZbhRuaMjfrnR1rK273eQ/exec';
+/* ===== Config: Automatically switches between Localhost and Cloudflare ===== */
+const GAS_DIRECT_URL = 'https://script.google.com/macros/s/AKfycbytL1vLigVigedwOld8dXbAFT74UY5MIdeAryReJupF7rmWcTZbhRuaMjfrnR1rK273eQ/exec';
+
+// Check if we are on localhost, 127.0.0.1, or opening the file directly
+const isLocal = window.location.hostname === 'localhost' || 
+                window.location.hostname === '127.0.0.1' || 
+                window.location.protocol === 'file:';
+
+// If local -> use Google URL directly. If Cloudflare -> use /api proxy
+const API_URL = isLocal ? GAS_DIRECT_URL : '/api';
 
 async function api(action, data = {}) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s for Brevo processing
 
   try {
     const res = await fetch(API_URL, {
@@ -13,7 +21,15 @@ async function api(action, data = {}) {
       signal: controller.signal
     });
     clearTimeout(timeoutId);
-    return await res.json();
+    
+    // Check if response is valid JSON
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      console.error("Server returned HTML/Error instead of JSON:", text);
+      throw new Error("Invalid response from server.");
+    }
   } catch (error) {
     clearTimeout(timeoutId);
     throw error;
