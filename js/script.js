@@ -86,7 +86,13 @@ function initRegistration() {
       }
     } catch (x) {
       console.error('Submission Error:', x);
-      fail('Network error or server timed out. Check Apps Script deployment.');
+      
+      // SMART CATCH: Detect if the browser blocked the request
+      if (x.name === 'TypeError' || x.message.includes('Failed to fetch') || x.message.includes('NetworkError')) {
+        fail('⚠️ Connection blocked. Please turn off your Ad-Blocker (like uBlock, Ghostery, or AdBlock) or use an Incognito window to submit the form.');
+      } else {
+        fail('Network error or server timed out. Please check your internet connection and try again.');
+      }
     }
   });
 
@@ -152,7 +158,12 @@ function initAdmin() {
         $('2fa-wrap').hidden = false;
       }
     } catch (x) {
-      $('lm').textContent = 'Could not sign in. Try again.';
+      // SMART CATCH FOR ADMIN LOGIN
+      if (x.name === 'TypeError' || x.message.includes('Failed to fetch')) {
+        $('lm').textContent = '⚠️ Connection blocked by your browser. Please disable Ad-Blockers or use Incognito mode.';
+      } else {
+        $('lm').textContent = 'Could not sign in. Try again.';
+      }
     } finally {
       $('si').disabled = false;
       $('si').textContent = 'Sign in';
