@@ -1,5 +1,6 @@
 /* ===== Config: your Apps Script Web App URL ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbytL1vLigVigedwOld8dXbAFT74UY5MIdeAryReJupF7rmWcTZbhRuaMjfrnR1rK273eQ/exec';
+
 async function api(action, data = {}) {
   const res = await fetch(API_URL, {
     method: 'POST',
