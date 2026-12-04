@@ -2,49 +2,53 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // 1. Proxy API requests to Google Apps Script
+    // 1. Intercept API calls
     if (url.pathname === '/api') {
-      const gasUrl = (env.GAS_API_URL || '').trim(); 
-
+      const gasUrl = env.GAS_API_URL;
+      
+      // Check if the secret exists
       if (!gasUrl) {
-        return new Response(JSON.stringify({ ok: false, message: "Missing GAS_API_URL secret in Cloudflare" }), { 
-          status: 500, headers: { 'Content-Type': 'application/json' } 
+        return new Response(JSON.stringify({ ok: false, message: "Cloudflare Error: Missing GAS_API_URL secret." }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
         });
       }
 
       try {
-        const parsedGasUrl = new URL(gasUrl);
-        parsedGasUrl.search = url.search; // Keeps ?action=config
-        const targetUrl = parsedGasUrl.toString();
-
+        // Build the target URL (keep the ?action=config part)
+        const targetUrl = gasUrl.trim() + url.search;
+        
         const fetchOptions = {
           method: request.method,
-          redirect: 'follow', // Handles Google's redirect safely
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         };
 
+        // Add body for POST requests
         if (request.method === 'POST') {
           fetchOptions.body = await request.text();
         }
 
-        const gasResponse = await fetch(targetUrl, fetchOptions);
-        const data = await gasResponse.text();
+        // Fetch from Google Apps Script
+        const res = await fetch(targetUrl, fetchOptions);
+        const text = await res.text();
 
-        return new Response(data, {
+        return new Response(text, {
           status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*' 
-          }
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
         });
+
       } catch (err) {
-        return new Response(JSON.stringify({ ok: false, message: "Worker Fetch Error: " + err.message }), { 
-          status: 500, headers: { 'Content-Type': 'application/json' } 
+        // If the fetch fails, return the exact error message
+        return new Response(JSON.stringify({ ok: false, message: "Cloudflare Fetch Error: " + err.message }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
         });
       }
     }
 
-    // 2. Serve your static website files (HTML, CSS, JS)
-    return env.ASSETS.fetch(request);
+    // 2. Serve your website files
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response("Cloudflare Error: Missing ASSETS binding.", { status: 200 });
   }
 }
