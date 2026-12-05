@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Algorithm Knights Membership</title>
-  
+  <title>ICSO Membership</title>
+
   <link rel="icon" type="image/png" href="image/favicon.png">
   <link rel="apple-touch-icon" href="image/favicon.png">
   
@@ -17,8 +17,9 @@
 
 <div class="split">
   <aside class="brandpanel">
-    <div class="brand"><img class="mark" src="image/favicon.png" alt="Algorithm Knights Logo">Algorithm Knights</div>
+    <div class="brand"><img class="mark" src="image/favicon.png" alt="ICSO Logo">ICSO Membership Form</div>
     <div>
+      <div class="panel-kicker" aria-hidden="true">ICSO // ANTIPOLO CHAPTER</div>
       <h2>Membership registration</h2>
       <ol class="steps">
         <li>Register with this form.</li>
@@ -26,10 +27,28 @@
         <li>Buy at least 1 merch item on membership day.</li>
         <li>Get an email once an officer approves you.</li>
       </ol>
-      <svg class="knight" viewBox="0 0 160 240" fill="none" aria-hidden="true">
-        <path d="M30 210V30h100" stroke="#f2b33d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="30" cy="210" r="9" stroke="#f2b33d" stroke-width="3"/>
-        <circle cx="130" cy="30" r="9" fill="#f2b33d"/>
+      <svg class="circuit" viewBox="0 0 180 250" fill="none" aria-hidden="true">
+        <g stroke="#70c9d9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M70 238V178L56 164V130L39 113V78L24 63V29"/>
+          <path d="M77 238V171L65 159V121L51 107V72L39 60V38"/>
+          <path d="M84 238V157L74 147V96L65 87V45L56 36V18"/>
+          <path d="M91 238V151L103 139V108L117 94V62L131 48V25"/>
+          <path d="M98 238V169L111 156V130L131 110V79L147 63V37"/>
+          <path d="M105 238V181L120 166V144L141 123V96L157 80V52"/>
+          <path d="M24 29H37L47 39M39 60H50M56 18H69M117 62H105M131 48H145M147 63H158"/>
+        </g>
+        <g fill="#e33b2c">
+          <circle cx="24" cy="29" r="2.5"/>
+          <circle cx="56" cy="18" r="2.5"/>
+          <circle cx="131" cy="25" r="2.5"/>
+          <circle cx="157" cy="52" r="2.5"/>
+        </g>
+        <g fill="#b9edf2">
+          <circle cx="39" cy="60" r="2"/>
+          <circle cx="65" cy="87" r="2"/>
+          <circle cx="117" cy="94" r="2"/>
+          <circle cx="141" cy="123" r="2"/>
+        </g>
       </svg>
     </div>
   </aside>
@@ -44,19 +63,19 @@
 
           <div class="row">
             <label>First Name
-              <input name="firstName" autocomplete="given-name" maxlength="40" placeholder="Juan" required>
+              <input name="firstName" autocomplete="given-name" maxlength="40" placeholder="Marcus" required>
             </label>
             <label>Middle Name
-              <input name="middleName" autocomplete="additional-name" maxlength="40" placeholder="Santos">
+              <input name="middleName" autocomplete="additional-name" maxlength="40" placeholder="Gonzales">
             </label>
           </div>
 
           <div class="row">
             <label>Last Name
-              <input name="lastName" autocomplete="family-name" maxlength="40" placeholder="Dela Cruz" required>
+              <input name="lastName" autocomplete="family-name" maxlength="40" placeholder="Gozon" required>
             </label>
             <label>Section
-              <input name="section" maxlength="13" placeholder="OLAU222A001SC" required>
+              <input name="section" maxlength="13" placeholder="LFAU123123" required>
             </label>
           </div>
 
@@ -66,11 +85,12 @@
             </label>
             <label>Course
               <select name="course" id="course" required><option value="">Select</option></select>
+              <input id="course-other" name="courseOther" type="text" maxlength="60" placeholder="Enter your course" aria-label="Enter your course" hidden disabled>
             </label>
           </div>
 
           <label>Email
-            <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="100" placeholder="you@gmail.com" required>
+            <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="100" placeholder="email@gmail.com" required>
           </label>
 
           <!-- Honeypot: renamed so Chrome autofill does not recognize and fill it -->
@@ -95,8 +115,8 @@
 
       <section id="done" class="done" hidden>
         <svg class="check" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <circle cx="24" cy="24" r="22" fill="#e3f5ee"/>
-          <path d="M14 25l7 7 13-15" stroke="#157a5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="24" r="22" fill="#133b36"/>
+          <path d="M14 25l7 7 13-15" stroke="#54c6a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <h1>Registration received</h1>
         <p class="lead">Your registration is waiting for admin approval. After an officer confirms your merch purchase, you will get an email saying you are an official member. Check your spam folder if it does not arrive.</p>

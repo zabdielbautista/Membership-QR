@@ -16,28 +16,51 @@
 </head>
 <body class="ui">
 
+
+  
 <div id="login" class="split">
   <aside class="brandpanel">
-    <div class="brand"><img class="mark" src="../image/favicon.png" alt="Algorithm Knights Logo">Algorithm Knights</div>
+    <div class="brand"><img class="mark" src="../image/favicon.png" alt="ICSO Logo">ICSO Antipolo Membership Form</div>
     <div>
+      <div class="panel-kicker" aria-hidden="true">ICSO // ANTIPOLO CHAPTER</div>
       <h2>Membership desk</h2>
       <p>Review pending registrations, confirm merch purchases, and approve new members.</p>
-      <svg class="knight" viewBox="0 0 160 240" fill="none" aria-hidden="true">
-        <path d="M30 210V30h100" stroke="#f2b33d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="30" cy="210" r="9" stroke="#f2b33d" stroke-width="3"/>
-        <circle cx="130" cy="30" r="9" fill="#f2b33d"/>
+      <svg class="circuit" viewBox="0 0 180 250" fill="none" aria-hidden="true">
+        <g stroke="#70c9d9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M70 238V178L56 164V130L39 113V78L24 63V29"/>
+          <path d="M77 238V171L65 159V121L51 107V72L39 60V38"/>
+          <path d="M84 238V157L74 147V96L65 87V45L56 36V18"/>
+          <path d="M91 238V151L103 139V108L117 94V62L131 48V25"/>
+          <path d="M98 238V169L111 156V130L131 110V79L147 63V37"/>
+          <path d="M105 238V181L120 166V144L141 123V96L157 80V52"/>
+          <path d="M24 29H37L47 39M39 60H50M56 18H69M117 62H105M131 48H145M147 63H158"/>
+        </g>
+        <g fill="#e33b2c">
+          <circle cx="24" cy="29" r="2.5"/>
+          <circle cx="56" cy="18" r="2.5"/>
+          <circle cx="131" cy="25" r="2.5"/>
+          <circle cx="157" cy="52" r="2.5"/>
+        </g>
+        <g fill="#b9edf2">
+          <circle cx="39" cy="60" r="2"/>
+          <circle cx="65" cy="87" r="2"/>
+          <circle cx="117" cy="94" r="2"/>
+          <circle cx="141" cy="123" r="2"/>
+        </g>
       </svg>
     </div>
   </aside>
+
+
 
   <section class="formpanel">
     <div class="formbox">
       <div id="login-wrap">
         <h1>Sign in</h1>
-        <p class="lead">Use your officer name and the admin password.</p>
+        <p class="lead">Use your officer email and admin password.</p>
         <form id="lf">
-          <label>Officer name
-            <input id="n" autocomplete="username" maxlength="50" placeholder="Your full name" required>
+          <label>Officer Email
+            <input id="n" autocomplete="username" maxlength="50" placeholder="ics@icso.org" required>
           </label>
           <label>Password
             <span class="pw">
@@ -68,13 +91,13 @@
 
 <div id="dash" hidden>
   <header class="appbar">
-    <div class="brand"><img class="mark" src="../image/favicon.png" alt="Algorithm Knights Logo">Algorithm Knights</div>
+    <div class="brand"><img class="mark" src="../image/favicon.png" alt="ICSO Logo">ICSO Membership Form</div>
     <div class="user">Signed in as <b id="who"></b><button class="ghost sm" id="lo">Sign out</button></div>
   </header>
 
   <main class="wide">
     <div class="tabs" style="display: flex; gap: 10px; margin-bottom: 1rem; border-bottom: 2px solid var(--line); padding-bottom: 10px;">
-      <button id="tab-pending" class="sm primary" style="background:#101436; color:white; border:none; padding: 0.6rem 1.2rem; border-radius: 6px; cursor:pointer;">Pending Registrations</button>
+      <button id="tab-pending" class="sm primary" style="padding: 0.6rem 1.2rem; border-radius: 6px; cursor:pointer;">Pending Registrations</button>
       <button id="tab-members" class="sm ghost" style="padding: 0.6rem 1.2rem; border-radius: 6px; cursor:pointer;">Approved Members</button>
       <button id="rf" class="ghost sm" style="margin-left: auto;">Refresh List</button>
     </div>
@@ -98,7 +121,7 @@
     <div id="view-members" hidden>
       <div class="bar">
         <h1>Official Members</h1>
-        <span class="pill" id="cnt-members" style="background:#e3f5ee; color:#157a5a;"></span>
+        <span class="pill" id="cnt-members"></span>
       </div>
       <div class="scroll">
         <table>

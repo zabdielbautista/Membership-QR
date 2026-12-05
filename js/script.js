@@ -31,7 +31,17 @@ function initRegistration() {
   const vf  = document.getElementById('vf');
   const vmsg = document.getElementById('vmsg');
   const vgo  = document.getElementById('vgo');
+  const course = document.getElementById('course');
+  const courseOther = document.getElementById('course-other');
   let savedFormData = {};
+
+  course.addEventListener('change', () => {
+    const isOther = course.value === 'Other';
+    courseOther.hidden = !isOther;
+    courseOther.disabled = !isOther;
+    courseOther.required = isOther;
+    if (!isOther) courseOther.value = '';
+  });
 
   function fail(text, isVerify = false) {
     if (isVerify) {
@@ -50,7 +60,11 @@ function initRegistration() {
 
   fetch(API_URL + '?action=config')
     .then(r => r.json())
-    .then(c => { fill('year', c.years); fill('course', c.courses); })
+    .then(c => {
+      fill('year', c.years);
+      fill('course', c.courses);
+      course.add(new Option('Other', 'Other'));
+    })
     .catch(() => fail('Could not load the form. Refresh the page.'));
 
   f.addEventListener('submit', async e => {
@@ -74,6 +88,10 @@ function initRegistration() {
     go.textContent = 'Sending code...';
 
     savedFormData = Object.fromEntries(new FormData(f));
+    if (savedFormData.course === 'Other') {
+      savedFormData.course = String(savedFormData.courseOther || '').trim();
+    }
+    delete savedFormData.courseOther;
 
     try {
       const r = await api('register', savedFormData);
@@ -216,21 +234,13 @@ function initAdmin() {
   function switchTab(type) {
     note('', true);
     if (type === 'pending') {
-      $('tab-pending').style.background = '#101436';
-      $('tab-pending').style.color = 'white';
       $('tab-pending').className = 'sm primary';
-      $('tab-members').style.background = 'transparent';
-      $('tab-members').style.color = 'var(--ink)';
       $('tab-members').className = 'sm ghost';
       $('view-pending').hidden = false;
       $('view-members').hidden = true;
       loadPending();
     } else {
-      $('tab-members').style.background = '#101436';
-      $('tab-members').style.color = 'white';
       $('tab-members').className = 'sm primary';
-      $('tab-pending').style.background = 'transparent';
-      $('tab-pending').style.color = 'var(--ink)';
       $('tab-pending').className = 'sm ghost';
       $('view-members').hidden = false;
       $('view-pending').hidden = true;

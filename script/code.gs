@@ -102,18 +102,22 @@ function validate_(f) {
   if (middle && !/^\p{L}[\p{L} .,'’-]{0,39}$/u.test(middle)) throw new Error('Enter a valid middle name.');
 
   const fullName = [first, middle, last].filter(Boolean).join(' ');
+  const submittedCourse = up_(f.course) === 'OTHER' ? f.courseOther : f.course;
 
   const d = {
     name:    fullName,
     year:    up_(f.yearLevel),
     section: up_(f.section),
-    course:  up_(f.course),
+    course:  up_(submittedCourse),
     email:   String(f.email || '').trim().toLowerCase()
   };
 
   if (!YEARS.map(up_).includes(d.year))       throw new Error('Select your year level.');
   if (!/^[A-Z0-9][A-Z0-9 -]{0,12}$/.test(d.section)) throw new Error('Enter a valid section (max 13 chars).');
-  if (!COURSES.map(up_).includes(d.course))   throw new Error('Select your course.');
+  if (!d.course || d.course === 'OTHER') throw new Error('Enter your course name.');
+  if (!COURSES.map(up_).includes(d.course) &&
+      !/^[\p{L}\p{N}][\p{L}\p{N} .,&'’()/+-]{0,59}$/u.test(d.course))
+    throw new Error('Enter a valid course.');
   if (d.email.length > 100 ||
       !/^[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(d.email))
     throw new Error('Enter a valid email address.');

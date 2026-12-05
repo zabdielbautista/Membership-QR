@@ -1,12 +1,13 @@
 :root {
-    --ink: #161a3d;
-    --paper: #eef0f7;
-    --sheet: #fff;
-    --mute: #5a6088;
-    --gold: #f2b33d;
-    --line: #cfd3e6;
-    --ok: #157a5a;
-    --bad: #b3283d
+    --ink: #edf5f8;
+    --paper: #09151e;
+    --sheet: #10232e;
+    --mute: #a4bbc5;
+    --accent: #e33b2c;
+    --tech: #42b6cd;
+    --line: #2b4654;
+    --ok: #54c6a5;
+    --bad: #ff7770
 }
 
 * {
@@ -27,7 +28,7 @@ body {
 
 .strip {
     height: 14px;
-    background: conic-gradient(var(--ink) 25%, var(--gold) 0 50%, var(--ink) 0 75%, var(--gold) 0) 0 0/28px 28px
+    background: linear-gradient(90deg, var(--tech) 0 62%, var(--accent) 62%)
 }
 
 main {
@@ -37,7 +38,7 @@ main {
 }
 
 main.wide {
-    max-width: 64rem
+    max-width: 90rem
 }
 
 h1 {
@@ -75,7 +76,7 @@ select {
 input:focus,
 select:focus,
 button:focus-visible {
-    outline: 3px solid var(--gold);
+    outline: 3px solid var(--tech);
     outline-offset: 1px
 }
 
@@ -92,8 +93,8 @@ button {
     padding: .85rem 1.1rem;
     border: 0;
     border-radius: 6px;
-    background: var(--gold);
-    color: var(--ink);
+    background: var(--accent);
+    color: #fff;
     cursor: pointer
 }
 
@@ -123,7 +124,7 @@ button:disabled {
 
 .done {
     background: var(--sheet);
-    border-left: 6px solid var(--gold);
+    border-left: 6px solid var(--accent);
     padding: 1rem 1.2rem;
     margin-top: 1rem;
 }
@@ -202,7 +203,7 @@ td input[type=checkbox] {
 
 /* ===== Admin panel (body.ui) ===== */
 body.ui {
-    background: #f4f5fa;
+    background: var(--paper);
     font-family: "Manrope", "Segoe UI", system-ui, sans-serif
 }
 
@@ -227,21 +228,58 @@ body.ui {
     flex-direction: column;
     justify-content: space-between;
     padding: 2.5rem;
-    background: #101436;
-    color: #eef0ff
+    background: linear-gradient(145deg, #123b50 0%, #0c2a3a 52%, #091923 100%);
+    color: var(--ink);
+    border-right: 1px solid rgba(66, 182, 205, .2)
 }
 
 .brandpanel::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: conic-gradient(rgba(255, 255, 255, .06) 25%, transparent 0 50%, rgba(255, 255, 255, .06) 0 75%, transparent 0) 0 0/96px 96px;
-    -webkit-mask-image: linear-gradient(160deg, #000, transparent 75%);
-    mask-image: linear-gradient(160deg, #000, transparent 75%)
+    background:
+        radial-gradient(circle at 82% 18%, rgba(66, 182, 205, .24), transparent 30%),
+        radial-gradient(circle at 12% 82%, rgba(227, 59, 44, .14), transparent 25%),
+        radial-gradient(circle, rgba(174, 226, 236, .3) 1px, transparent 1.7px) 0 0/24px 24px,
+        linear-gradient(135deg, transparent 49.6%, rgba(66, 182, 205, .11) 50%, transparent 50.4%) 0 0/76px 76px,
+        linear-gradient(45deg, transparent 49.6%, rgba(66, 182, 205, .08) 50%, transparent 50.4%) 0 0/76px 76px;
+    -webkit-mask-image: linear-gradient(160deg, #000 5%, transparent 88%);
+    mask-image: linear-gradient(160deg, #000 5%, transparent 88%)
+}
+
+.brandpanel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .28;
+    background:
+        linear-gradient(90deg, transparent 0 50%, rgba(112, 201, 217, .8) 50% 91%, transparent 91%) 0 19%/100% 1px no-repeat,
+        linear-gradient(180deg, transparent 0 19%, rgba(112, 201, 217, .8) 19% 31%, transparent 31%) 72% 0/1px 100% no-repeat,
+        linear-gradient(90deg, transparent 0 72%, rgba(112, 201, 217, .8) 72% 92%, transparent 92%) 0 31%/100% 1px no-repeat,
+        linear-gradient(180deg, transparent 0 31%, rgba(112, 201, 217, .8) 31% 39%, transparent 39%) 90% 0/1px 100% no-repeat,
+        linear-gradient(90deg, transparent 0 49%, rgba(112, 201, 217, .65) 49% 84%, transparent 84%) 0 51%/100% 1px no-repeat,
+        linear-gradient(180deg, transparent 0 51%, rgba(112, 201, 217, .65) 51% 62%, transparent 62%) 64% 0/1px 100% no-repeat,
+        linear-gradient(90deg, transparent 0 64%, rgba(112, 201, 217, .65) 64% 93%, transparent 93%) 0 62%/100% 1px no-repeat,
+        linear-gradient(90deg, transparent 0 52%, rgba(112, 201, 217, .55) 52% 91%, transparent 91%) 0 78%/100% 1px no-repeat,
+        linear-gradient(180deg, transparent 0 67%, rgba(112, 201, 217, .55) 67% 78%, transparent 78%) 61% 0/1px 100% no-repeat,
+        linear-gradient(90deg, transparent 0 61%, rgba(112, 201, 217, .55) 61% 78%, transparent 78%) 0 67%/100% 1px no-repeat,
+        linear-gradient(180deg, transparent 0 78%, rgba(112, 201, 217, .55) 78% 86%, transparent 86%) 90% 0/1px 100% no-repeat,
+        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 50% 19%/6px 6px no-repeat,
+        radial-gradient(circle, #e33b2c 0 2px, transparent 3px) 72% 19%/6px 6px no-repeat,
+        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 90% 31%/6px 6px no-repeat,
+        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 49% 51%/6px 6px no-repeat,
+        radial-gradient(circle, #e33b2c 0 2px, transparent 3px) 64% 62%/6px 6px no-repeat,
+        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 93% 62%/6px 6px no-repeat,
+        radial-gradient(circle, #e33b2c 0 2px, transparent 3px) 52% 78%/6px 6px no-repeat,
+        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 61% 67%/6px 6px no-repeat,
+        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 90% 86%/6px 6px no-repeat
 }
 
 .brandpanel>* {
-    position: relative
+    position: relative;
+    z-index: 1
 }
 
 .brandpanel h2 {
@@ -250,16 +288,55 @@ body.ui {
     margin: 0 0 .75rem
 }
 
+.panel-kicker {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: .85rem;
+    color: #9bd9e4;
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .16em
+}
+
+.panel-kicker::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(227, 59, 44, .7)
+}
+
+.panel-kicker::after {
+    content: "";
+    width: 2.5rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--tech), transparent)
+}
+
+.brandpanel h2::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 3px;
+    margin-top: .75rem;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent) 0 35%, var(--tech) 35%)
+}
+
 .brandpanel p {
-    color: #aab0d8;
+    color: #b7cbd4;
     max-width: 32ch;
     margin: 0
 }
 
-.knight {
+.circuit {
     display: block;
-    width: min(13rem, 55%);
-    margin-top: 2rem
+    width: min(16rem, 70%);
+    margin-top: 2rem;
+    filter: drop-shadow(0 0 12px rgba(66, 182, 205, .2))
 }
 
 .brand {
@@ -274,10 +351,12 @@ body.ui {
 .mark {
     width: 2.4rem;
     height: 2.4rem;
-    border-radius: 8px;
+    border-radius: 50%;
     object-fit: contain;
-    background: transparent;
+    background: #fff;
+    padding: 2px;
     flex-shrink: 0;
+    box-shadow: 0 0 18px rgba(66, 182, 205, .2)
 }
 
 /* FIXED DESKTOP VIEWPORT ISSUE HERE */
@@ -285,7 +364,7 @@ body.ui {
     display: grid;
     place-items: center;
     padding: 2rem 1.25rem;
-    background: #fff;
+    background: radial-gradient(ellipse at 50% 40%, #132936 0%, #0b1821 68%);
     height: 100vh;
     overflow-y: auto;
 }
@@ -311,8 +390,8 @@ body.ui {
 
 .ui .formbox input:focus,
 .ui .formbox select:focus {
-    border-color: #101436;
-    outline: 3px solid rgba(242, 179, 61, .55);
+    border-color: var(--tech);
+    outline: 3px solid rgba(66, 182, 205, .3);
     outline-offset: 0
 }
 
@@ -336,7 +415,7 @@ body.ui {
     padding: .35rem .65rem;
     font-size: .8rem;
     background: transparent;
-    color: #3c4388;
+    color: #9bd9e4;
     border-radius: 6px
 }
 
@@ -345,8 +424,8 @@ body.ui {
     padding: .7rem .9rem;
     border-left: 4px solid var(--bad);
     border-radius: 6px;
-    background: #fdecef;
-    color: #8f1d30;
+    background: #351d20;
+    color: #ffd2cf;
     font-size: .9rem;
     font-weight: 600
 }
@@ -358,12 +437,12 @@ body.ui {
 .primary {
     padding: .9rem 1rem;
     border-radius: 8px;
-    background: #101436;
+    background: var(--accent);
     color: #fff
 }
 
 .primary:hover:not(:disabled) {
-    background: #1d2263
+    background: #c52f23
 }
 
 .fine {
@@ -378,8 +457,8 @@ body.ui {
     justify-content: space-between;
     gap: 1rem;
     padding: .8rem 1.25rem;
-    background: #101436;
-    color: #eef0ff
+    background: linear-gradient(100deg, #123b50, #0b202d);
+    color: var(--ink)
 }
 
 .appbar .brand {
@@ -400,7 +479,7 @@ body.ui {
 }
 
 .user {
-    color: #aab0d8
+    color: #b7cbd4
 }
 
 .user b {
@@ -414,7 +493,7 @@ body.ui {
 
 .appbar .ghost {
     color: #fff;
-    border-color: rgba(255, 255, 255, .35)
+    border-color: rgba(183, 203, 212, .4)
 }
 
 .ui .bar h1 {
@@ -424,24 +503,36 @@ body.ui {
 .pill {
     padding: .2rem .7rem;
     border-radius: 999px;
-    background: #fff1cf;
-    color: #6f4a00;
+    background: #163e4d;
+    color: #b8eff4;
     font-size: .85rem;
     font-weight: 700
 }
 
 .ui th {
-    background: #f4f5fa;
+    background: #142a36;
     font-weight: 700;
-    white-space: nowrap
+    white-space: nowrap;
+    font-size: 10px
 }
 
 .ui tbody tr:hover {
-    background: #fafbfe
+    background: #142630
+}
+
+.ui td {
+    padding: .45rem .5rem;
+    font-size: 10px;
+    white-space: nowrap
+}
+
+.ui td .sm {
+    padding: .35rem .5rem;
+    font-size: 10px
 }
 
 td input[type=checkbox] {
-    accent-color: #101436
+    accent-color: var(--accent)
 }
 
 .steps {
@@ -459,7 +550,7 @@ td input[type=checkbox] {
     display: grid;
     grid-template-columns: 1.7rem 1fr;
     gap: .7rem;
-    color: #c9cdea
+    color: #c3d5dc
 }
 
 .steps li::before {
@@ -468,9 +559,9 @@ td input[type=checkbox] {
     place-items: center;
     width: 1.7rem;
     height: 1.7rem;
-    border: 1.5px solid var(--gold);
+    border: 1.5px solid var(--tech);
     border-radius: 50%;
-    color: var(--gold);
+    color: var(--tech);
     font-size: .85rem;
     font-weight: 800
 }
@@ -504,14 +595,88 @@ td input[type=checkbox] {
     }
 
     .brandpanel {
+        min-height: 6rem;
         padding: 1.1rem 1.25rem
     }
 
+    .brandpanel::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 24%;
+        z-index: 0;
+        pointer-events: none;
+        opacity: .45;
+        background:
+            linear-gradient(90deg, rgba(66, 182, 205, .38), rgba(66, 182, 205, .38)) left 24%/80% 1px no-repeat,
+            linear-gradient(0deg, rgba(66, 182, 205, .32), rgba(66, 182, 205, .32)) 30% 24%/1px 52% no-repeat,
+            linear-gradient(90deg, rgba(66, 182, 205, .38), rgba(66, 182, 205, .38)) 30% 76%/48% 1px no-repeat,
+            linear-gradient(0deg, rgba(66, 182, 205, .32), rgba(66, 182, 205, .32)) 78% 48%/1px 28% no-repeat,
+            radial-gradient(circle, #b9edf2 1px, transparent 2px) 0 24%/5px 5px no-repeat,
+            radial-gradient(circle, #e33b2c 1px, transparent 2px) 30% 24%/5px 5px no-repeat,
+            radial-gradient(circle, #b9edf2 1px, transparent 2px) 30% 76%/5px 5px no-repeat,
+            radial-gradient(circle, #e33b2c 1px, transparent 2px) 78% 76%/5px 5px no-repeat;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%);
+        mask-image: linear-gradient(90deg, transparent, #000 35%)
+    }
+
+    .brandpanel > * {
+        z-index: 1
+    }
+
+    .panel-kicker,
     .brandpanel h2,
-    .brandpanel p,
-    .steps,
-    .knight {
+    .brandpanel p {
         display: none
+    }
+
+    .brandpanel > div:last-child {
+        position: static
+    }
+
+    .brandpanel .brand {
+        position: relative;
+        z-index: 1;
+        max-width: 100%;
+        font-size: .85rem;
+        white-space: nowrap
+    }
+
+    .brandpanel .circuit {
+        position: absolute;
+        top: 50%;
+        right: .5rem;
+        z-index: 0;
+        width: 6rem;
+        margin: 0;
+        opacity: .16;
+        transform: translateY(-50%) rotate(-90deg)
+    }
+
+    .brandpanel .steps {
+        position: relative;
+        z-index: 1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .5rem;
+        max-width: none;
+        margin: .9rem 0 0
+    }
+
+    .brandpanel .steps li {
+        grid-template-columns: 1.35rem minmax(0, 1fr);
+        gap: .45rem;
+        min-width: 0;
+        padding: .45rem;
+        border: 1px solid rgba(66, 182, 205, .2);
+        border-radius: 8px;
+        background: rgba(7, 25, 34, .82);
+        font-size: .75rem;
+        line-height: 1.35
+    }
+
+    .brandpanel .steps li::before {
+        width: 1.35rem;
+        height: 1.35rem;
+        font-size: .7rem
     }
 }
 

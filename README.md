@@ -62,6 +62,7 @@ Use the following credentials to test the system and receive emails.
 - Execute as: **Me**.
 - Who has access: **Anyone**.
 - Copy the Web App URL (ends in `/exec`) and paste it into `API_URL` in `js/script.js`.
+- After changing `code.gs`, update the live app through Deploy > Manage deployments > Edit > New version > Deploy. The existing Web App URL can remain in `API_URL`.
 
 ## Important Security & Sustainability Notes
 - **Brevo Free Tier:** Limited to 300 emails/day. Monitor this limit during heavy registration days.
