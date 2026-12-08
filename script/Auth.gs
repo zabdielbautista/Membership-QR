@@ -3,6 +3,7 @@
 const ORG_NAME  = 'ICSO';
 const YEARS     = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
 const COURSES   = ['BSIT', 'BSCS', 'BSIS', 'BSEMC'];
+const SUB_ORGS  = ['Algorithm Knights', 'Cybernet Rangers', 'Gigahurtz Builders', 'AI Mentors'];
 const SESSION_SECONDS = 6 * 60 * 60;
 const ALREADY   = 'You are already registered.';
 const EXPIRED   = 'Session expired. Sign in again.';
@@ -12,8 +13,8 @@ const MEMBERS = 'Official Members';
 const LOGS    = 'Admin Logs';
 
 const HEADERS = {
-  [PENDING]: ['ID','Timestamp','Full Name','Year Level','Section','Course','Email','Status','Merch Purchase Confirmed','Approved By','Approved At'],
-  [MEMBERS]: ['Timestamp','Full Name','Year Level','Section','Course','Email','Approved By','Approved At'],
+  [PENDING]: ['ID','Timestamp','Full Name','Year Level','Section','Course','Email','Status','Merch Purchase Confirmed','Approved By','Approved At','Sub-Orgs'],
+  [MEMBERS]: ['Timestamp','Full Name','Year Level','Section','Course','Email','Approved By','Approved At','Sub-Orgs'],
   [LOGS]:    ['Timestamp','Action','Details']
 };
 
@@ -44,6 +45,18 @@ function setup() {
     s.getRange(1, 1, s.getMaxRows(), h.length).setNumberFormat('@');
     s.getRange(1, 1, 1, h.length).setFontWeight('bold');
     s.setFrozenRows(1);
+  });
+}
+
+/** Run this ONCE (Run > addSubOrgColumn) on an existing spreadsheet to add the new "Sub-Orgs" column. */
+function addSubOrgColumn() {
+  [PENDING, MEMBERS].forEach(n => {
+    const s = sheet_(n);
+    if (!s) return;
+    const col = HEADERS[n].length;               // Sub-Orgs is the last column
+    if (s.getMaxColumns() < col) s.insertColumnsAfter(s.getMaxColumns(), col - s.getMaxColumns());
+    s.getRange(1, col).setValue('Sub-Orgs').setFontWeight('bold');
+    s.getRange(1, col, s.getMaxRows(), 1).setNumberFormat('@');
   });
 }
 
@@ -187,6 +200,11 @@ function validate_(f) {
     course: up_(submittedCourse), email: String(f.email || '').trim().toLowerCase()
   };
 
+  // Sub-orgs: optional multi-select, only accept the known choices
+  const rawSubs = Array.isArray(f.subOrgs) ? f.subOrgs : (f.subOrgs ? [f.subOrgs] : []);
+  const pickedSubs = rawSubs.map(up_);
+  d.subOrgs = SUB_ORGS.filter(s => pickedSubs.includes(up_(s))).join(', ');
+
   if (!YEARS.map(up_).includes(d.year)) throw new Error('Select your year level.');
   if (!d.course || d.course === 'OTHER') throw new Error('Enter your course name.');
   if (!d.email.includes('@')) throw new Error('Enter a valid email.');
@@ -268,7 +286,7 @@ function verifyRegistration(f) {
 
     sheet_(PENDING).appendRow([
       Utilities.getUuid(), now_(), d.name, d.year, d.section, d.course, d.email,
-      'Pending', 'NO', '', ''
+      'Pending', 'NO', '', '', d.subOrgs
     ]);
     log_('REGISTER_VERIFIED', d.email);
     cache.remove('otp_' + d.email);

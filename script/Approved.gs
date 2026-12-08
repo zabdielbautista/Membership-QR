@@ -5,7 +5,7 @@ function getPending(token) {
   return rows_(PENDING)
     .filter(r => r[7] === 'Pending')
     .map(r => ({
-      id: r[0], name: r[2], year: r[3], section: r[4], course: r[5], email: r[6]
+      id: r[0], name: r[2], year: r[3], section: r[4], course: r[5], email: r[6], subOrgs: r[11] || ''
     }));
 }
 
@@ -14,7 +14,7 @@ function getMembers(token) {
   const rows = rows_(MEMBERS).reverse().slice(0, 100);
   return rows.map(r => ({
     timestamp: r[0], name: r[1], year: r[2], section: r[3], course: r[4],
-    email: r[5], approvedBy: r[6]
+    email: r[5], approvedBy: r[6], subOrgs: r[8] || ''
   }));
 }
 
@@ -74,7 +74,7 @@ function process_(token, id, status, merch) {
     }
     const m = rows[i], t = now_();
     if (status === 'Approved') {
-      sheet_(MEMBERS).appendRow([t, m[2], m[3], m[4], m[5], m[6], who, t]);
+      sheet_(MEMBERS).appendRow([t, m[2], m[3], m[4], m[5], m[6], who, t, m[11] || '']);
     }
     sheet_(PENDING).getRange(i + 2, 8, 1, 4).setValues([[status, merch, who, t]]);
     log_(status.toUpperCase(), m[6] + ' by ' + who);

@@ -95,6 +95,7 @@ function initRegistration() {
       savedFormData.course = String(savedFormData.courseOther || '').trim();
     }
     delete savedFormData.courseOther;
+    savedFormData.subOrgs = Array.from(f.querySelectorAll('input[name="subOrgs"]:checked')).map(c => c.value);
 
     try {
       const r = await api('register', savedFormData);
@@ -326,7 +327,7 @@ function initAdmin() {
       r.rows.forEach(row => {
         const tr = document.createElement('tr');
         tr.dataset.id = row.id;
-        [row.name, row.year, row.section, row.course, row.email].forEach(v => {
+        [row.name, row.year, row.section, row.course, row.subOrgs, row.email].forEach(v => {
           const td = document.createElement('td');
           td.textContent = v;
           tr.append(td);
@@ -390,7 +391,7 @@ function initAdmin() {
 
       r.rows.forEach(row => {
         const tr = document.createElement('tr');
-        [row.name, row.year, row.section, row.course, row.email, row.approvedBy].forEach(v => {
+        [row.name, row.year, row.section, row.course, row.subOrgs, row.email, row.approvedBy].forEach(v => {
           const td = document.createElement('td');
           td.textContent = v;
           tr.append(td);
@@ -433,7 +434,7 @@ function initAdmin() {
       return;
     }
 
-    const headers = ['Timestamp', 'Full Name', 'Year Level', 'Section', 'Course', 'Email', 'Approved By'];
+    const headers = ['Timestamp', 'Full Name', 'Year Level', 'Section', 'Course', 'Sub-Orgs', 'Email', 'Approved By'];
     const csvRows = [];
     csvRows.push('\uFEFF' + headers.join(','));
 
@@ -446,6 +447,7 @@ function initAdmin() {
         esc(m.year), 
         esc(m.section), 
         esc(m.course), 
+        esc(m.subOrgs), 
         esc(m.email), 
         esc(m.approvedBy)
       ];
