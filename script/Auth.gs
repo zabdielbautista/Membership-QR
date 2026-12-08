@@ -272,7 +272,11 @@ function validate_(f) {
 
   if (!YEARS.map(up_).includes(d.year)) throw new Error('Select your year level.');
   if (!d.course || d.course === 'OTHER') throw new Error('Enter your course name.');
-  if (!d.email.includes('@')) throw new Error('Enter a valid email.');
+  
+  // UPDATED: Stricter email validation (forces .com, .ph, etc.)
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) {
+    throw new Error('Please enter a complete email address (e.g., name@gmail.com).');
+  }
 
   return d;
 }
