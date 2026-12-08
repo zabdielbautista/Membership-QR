@@ -89,9 +89,9 @@
             </label>
           </div>
 
-          <!-- UPDATED: Added pattern and title to force strict email format -->
+          <!-- STRICT GMAIL VALIDATION ADDED HERE -->
           <label>Email
-            <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="100" placeholder="email@gmail.com" pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$" title="Please enter a complete email address (e.g., name@gmail.com)" required>
+            <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="100" placeholder="name@gmail.com" pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$" title="Please enter a valid @gmail.com address (e.g., name@gmail.com)" required>
           </label>
 
           <fieldset class="suborgs" id="suborgs">
