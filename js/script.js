@@ -70,23 +70,23 @@ function initRegistration() {
   f.addEventListener('submit', async e => {
     e.preventDefault();
     msg.textContent = '';
-    
-    if (!f.checkValidity()) { 
+
+    if (!f.checkValidity()) {
         const invalidField = f.querySelector(':invalid');
         if (invalidField) {
             const fieldName = invalidField.name || 'required field';
             msg.textContent = `Please fill out the ${fieldName} field correctly.`;
             invalidField.focus();
         } else {
-            f.reportValidity(); 
+            f.reportValidity();
         }
-        return; 
+        return;
     }
 
     go.disabled = true;
     go.textContent = 'Sending code...';
 
-    // ✅ HONEYPOT FIX: Force clear the hidden field in case the browser auto-filled it
+    // HONEYPOT: force clear in case browser auto-filled it
     const hp = f.querySelector('[name="hp_7f3k"]');
     if (hp) hp.value = '';
 
@@ -143,11 +143,22 @@ function initRegistration() {
 function initAdmin() {
   let T = '';
   let savedName = '';
-  let seenIds = new Set(); 
-  let currentMembers = []; 
+  let seenIds = new Set();
+  let currentMembers = [];
+  let pendingRows = [];
+  let currentFilter = 'all';
+  let currentSearch = '';
   const $ = id => document.getElementById(id);
 
   const notificationSound = new Audio('../sound/notification-sound-effect.mp3');
+  
+  // Color and Initials mapping for the Admin Table
+  const SUBORG_META = {
+    'Algorithm Knights': { init: 'AK', color: '#a78bfa' },
+    'Cybernet Rangers': { init: 'CR', color: '#42b6cd' },
+    'Gigahurtz Builders': { init: 'GB', color: '#e33b2c' },
+    'AI Mentors': { init: 'AM', color: '#f59e0b' }
+  };
 
   const note = (t, good) => {
     $('dm').textContent = t;
@@ -158,7 +169,7 @@ function initAdmin() {
     const container = $('toast-container');
     const toast = document.createElement('div');
     toast.className = 'toast';
-    
+
     toast.innerHTML = `
       <div class="toast-icon">🔔</div>
       <div class="toast-content">
@@ -166,7 +177,7 @@ function initAdmin() {
         <p>${message}</p>
       </div>
     `;
-    
+
     container.appendChild(toast);
     setTimeout(() => toast.classList.add('show'), 10);
 
@@ -210,6 +221,73 @@ function initAdmin() {
     return false;
   }
 
+  /* ===== Filter / search helpers ===== */
+  function subOrgMatch(subOrgsStr, filter) {
+    if (filter === 'all') return true;
+    
+    const parts = String(subOrgsStr || '')
+      .toLowerCase()
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    if (filter === 'none') {
+      return parts.length === 0 || subOrgsStr.trim().toUpperCase() === 'N/A';
+    }
+    
+    return parts.includes(filter.toLowerCase());
+  }
+
+  function searchMatch(row, term) {
+    if (!term) return true;
+    const t = term.toLowerCase();
+    return ['name', 'email', 'section', 'course', 'subOrgs']
+      .some(k => String(row[k] || '').toLowerCase().includes(t));
+  }
+
+  function applyFilter(rows) {
+    return rows.filter(r => subOrgMatch(r.subOrgs, currentFilter) && searchMatch(r, currentSearch));
+  }
+
+  // Format Table Display (N/A, Colored Full Name, or Colored Initial Badges)
+  function formatSubOrgs(subOrgsStr) {
+    const subs = String(subOrgsStr || '').split(',').map(s => s.trim()).filter(Boolean);
+    
+    if (subs.length === 0) return '<span style="color:var(--mute);">N/A</span>';
+    
+    return subs.map(s => {
+      const meta = SUBORG_META[s] || { init: s.substring(0, 2).toUpperCase(), color: '#a4bbc5' };
+      
+      if (subs.length === 1) {
+        // Single Sub-Org: Full text with color
+        return `<span style="color: ${meta.color}; font-weight: 700; text-shadow: 0 0 8px ${meta.color}44;">${s}</span>`;
+      } else {
+        // Multiple Sub-Orgs: Initials with techy badge design
+        return `<span class="init-badge" style="background: ${meta.color}15; border: 1px solid ${meta.color}44; color: ${meta.color}; text-shadow: 0 0 8px ${meta.color}66;">${meta.init}</span>`;
+      }
+    }).join(subs.length === 1 ? '' : ' ');
+  }
+
+  function updateFilterStats(shown, total) {
+    const el = $('filter-stats');
+    if (currentFilter === 'all' && !currentSearch) {
+      el.hidden = true;
+    } else {
+      el.hidden = false;
+      el.innerHTML = `Showing <b>${shown}</b> of ${total}`;
+    }
+  }
+
+  function updateDownloadLabel() {
+    const btn = $('dl-csv');
+    if (!btn) return;
+    const label = currentFilter === 'none' ? 'No Sub-Org' : currentFilter;
+    btn.textContent = currentFilter === 'all'
+      ? 'Download All CSV'
+      : `Download ${label} CSV`;
+  }
+
+  /* ===== Login / 2FA ===== */
   $('lf').onsubmit = async e => {
     e.preventDefault();
     $('lm').textContent = '';
@@ -275,6 +353,7 @@ function initAdmin() {
   };
   $('lo').onclick = () => { api('logout', { token: T }).catch(() => {}); signedOut(); };
 
+  /* ===== Tabs ===== */
   $('tab-pending').onclick = () => switchTab('pending');
   $('tab-members').onclick = () => switchTab('members');
   $('rf').onclick = () => switchTab($('view-pending').hidden ? 'members' : 'pending');
@@ -294,18 +373,61 @@ function initAdmin() {
       $('view-pending').hidden = true;
       loadMembers();
     }
+    updateDownloadLabel();
   }
 
+  /* ===== Filter pills & search wiring ===== */
+  document.querySelectorAll('#filter-pills .filter-pill').forEach(pill => {
+    pill.onclick = () => {
+      document.querySelectorAll('#filter-pills .filter-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentFilter = pill.dataset.filter;
+      if (!$('view-pending').hidden) renderPending();
+      else renderMembers();
+      updateDownloadLabel();
+
+      // Close mobile menu when a filter is clicked
+      if (window.innerWidth <= 820) {
+        document.getElementById('filter-content').classList.remove('active');
+      }
+    };
+  });
+
+  $('search-input').oninput = e => {
+    currentSearch = e.target.value.trim().toLowerCase();
+    if (!$('view-pending').hidden) renderPending();
+    else renderMembers();
+  };
+
+  /* ===== Mobile Filter Dropdown Toggle ===== */
+  const filterToggle = $('filter-toggle');
+  const filterContent = $('filter-content');
+  
+  if (filterToggle && filterContent) {
+    filterToggle.onclick = (e) => {
+      e.stopPropagation();
+      filterContent.classList.toggle('active');
+    };
+
+    // Close dropdown if clicking anywhere outside
+    document.addEventListener('click', (e) => {
+      if (!filterContent.contains(e.target) && !filterToggle.contains(e.target)) {
+        filterContent.classList.remove('active');
+      }
+    });
+  }
+
+  /* ===== Pending list ===== */
   async function loadPending(silent = false) {
     if (!silent) {
       $('rows-pending').replaceChildren();
       $('cnt-pending').textContent = 'Loading...';
     }
-    
+
     try {
       const r = await api('pending', { token: T });
       if (expired(r)) return;
-      if (!r.ok) { if(!silent) note(r.message, false); return; }
+      if (!r.ok) { if (!silent) note(r.message, false); return; }
 
       if (silent) {
         let hasNew = false;
@@ -315,50 +437,73 @@ function initAdmin() {
             showToast('New Registration!', `${row.name} has just submitted a form.`);
           }
         });
-        if (!hasNew && $('rows-pending').children.length === r.rows.length) return;
+        if (!hasNew && $('rows-pending').children.length === applyFilter(r.rows).length) {
+          pendingRows = r.rows;
+          return;
+        }
       }
 
       r.rows.forEach(row => seenIds.add(row.id));
-
-      $('cnt-pending').textContent = r.rows.length ? r.rows.length + ' waiting' : 'All caught up';
-      $('empty-pending').hidden = r.rows.length > 0;
-      $('rows-pending').replaceChildren();
-
-      r.rows.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.dataset.id = row.id;
-        [row.name, row.year, row.section, row.course, row.subOrgs, row.email].forEach(v => {
-          const td = document.createElement('td');
-          td.textContent = v;
-          tr.append(td);
-        });
-
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        const ok = document.createElement('button');
-        ok.textContent = 'Approve';
-        ok.className = 'sm ok';
-        ok.disabled = true;
-        const no = document.createElement('button');
-        no.textContent = 'Reject';
-        no.className = 'sm bad';
-
-        chk.onchange = () => { ok.disabled = !chk.checked; };
-        ok.onclick = () => actPending(tr, 'approve', row, chk.checked);
-        no.onclick = () => {
-          if (confirm('Reject ' + row.name + '?')) actPending(tr, 'reject', row, false);
-        };
-
-        const c1 = document.createElement('td');
-        const c2 = document.createElement('td');
-        c1.append(chk);
-        c2.append(ok, no);
-        tr.append(c1, c2);
-        $('rows-pending').append(tr);
-      });
+      pendingRows = r.rows;
+      renderPending();
     } catch (x) {
-      if(!silent) note('Could not load registrations.', false);
+      if (!silent) note('Could not load registrations.', false);
     }
+  }
+
+  function renderPending() {
+    const filtered = applyFilter(pendingRows);
+
+    $('cnt-pending').textContent = filtered.length
+      ? filtered.length + ' waiting'
+      : (pendingRows.length ? '0 match' : 'All caught up');
+    $('empty-pending').hidden = filtered.length > 0;
+    $('rows-pending').replaceChildren();
+
+    filtered.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.dataset.id = row.id;
+      
+      const displaySubOrgs = formatSubOrgs(row.subOrgs);
+      const fullSubOrgs = row.subOrgs || 'No Sub-Org';
+
+      [row.name, row.year, row.section, row.course, displaySubOrgs, row.email].forEach((v, i) => {
+        const td = document.createElement('td');
+        // Use innerHTML for sub-orgs (index 4) to render badges, textContent for others
+        if (i === 4) {
+          td.innerHTML = v;
+          td.title = fullSubOrgs;
+        } else {
+          td.textContent = v;
+        }
+        tr.append(td);
+      });
+
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      const ok = document.createElement('button');
+      ok.textContent = 'Approve';
+      ok.className = 'sm ok';
+      ok.disabled = true;
+      const no = document.createElement('button');
+      no.textContent = 'Reject';
+      no.className = 'sm bad';
+
+      chk.onchange = () => { ok.disabled = !chk.checked; };
+      ok.onclick = () => actPending(tr, 'approve', row, chk.checked);
+      no.onclick = () => {
+        if (confirm('Reject ' + row.name + '?')) actPending(tr, 'reject', row, false);
+      };
+
+      const c1 = document.createElement('td');
+      const c2 = document.createElement('td');
+      c1.append(chk);
+      c2.append(ok, no);
+      tr.append(c1, c2);
+      $('rows-pending').append(tr);
+    });
+
+    updateFilterStats(filtered.length, pendingRows.length);
   }
 
   async function actPending(tr, action, row, merch) {
@@ -376,6 +521,7 @@ function initAdmin() {
     loadPending(false);
   }
 
+  /* ===== Members list ===== */
   async function loadMembers() {
     $('rows-members').replaceChildren();
     $('cnt-members').textContent = 'Loading...';
@@ -385,31 +531,48 @@ function initAdmin() {
       if (!r.ok) { note(r.message, false); return; }
 
       currentMembers = r.rows;
-
-      $('cnt-members').textContent = r.rows.length + ' members';
-      $('empty-members').hidden = r.rows.length > 0;
-
-      r.rows.forEach(row => {
-        const tr = document.createElement('tr');
-        [row.name, row.year, row.section, row.course, row.subOrgs, row.email, row.approvedBy].forEach(v => {
-          const td = document.createElement('td');
-          td.textContent = v;
-          tr.append(td);
-        });
-
-        const btnResend = document.createElement('button');
-        btnResend.textContent = 'Resend Email';
-        btnResend.className = 'sm ghost';
-        btnResend.onclick = () => actResend(btnResend, row);
-
-        const c = document.createElement('td');
-        c.append(btnResend);
-        tr.append(c);
-        $('rows-members').append(tr);
-      });
+      renderMembers();
     } catch (x) {
       note('Could not load members.', false);
     }
+  }
+
+  function renderMembers() {
+    const filtered = applyFilter(currentMembers);
+
+    $('cnt-members').textContent = filtered.length + (filtered.length === 1 ? ' member' : ' members');
+    $('empty-members').hidden = filtered.length > 0;
+    $('rows-members').replaceChildren();
+
+    filtered.forEach(row => {
+      const tr = document.createElement('tr');
+      
+      const displaySubOrgs = formatSubOrgs(row.subOrgs);
+      const fullSubOrgs = row.subOrgs || 'No Sub-Org';
+
+      [row.name, row.year, row.section, row.course, displaySubOrgs, row.email, row.approvedBy].forEach((v, i) => {
+        const td = document.createElement('td');
+        if (i === 4) {
+          td.innerHTML = v;
+          td.title = fullSubOrgs;
+        } else {
+          td.textContent = v;
+        }
+        tr.append(td);
+      });
+
+      const btnResend = document.createElement('button');
+      btnResend.textContent = 'Resend Email';
+      btnResend.className = 'sm ghost';
+      btnResend.onclick = () => actResend(btnResend, row);
+
+      const c = document.createElement('td');
+      c.append(btnResend);
+      tr.append(c);
+      $('rows-members').append(tr);
+    });
+
+    updateFilterStats(filtered.length, currentMembers.length);
   }
 
   async function actResend(btn, row) {
@@ -428,45 +591,47 @@ function initAdmin() {
     }
   }
 
+  /* ===== CSV download (respects current filter) ===== */
   $('dl-csv').onclick = () => {
-    if (currentMembers.length === 0) {
-      note('No members to download.', false);
+    const rows = applyFilter(currentMembers);
+    if (rows.length === 0) {
+      note('No members to download for this filter.', false);
       return;
     }
 
     const headers = ['Timestamp', 'Full Name', 'Year Level', 'Section', 'Course', 'Sub-Orgs', 'Email', 'Approved By'];
-    const csvRows = [];
-    csvRows.push('\uFEFF' + headers.join(','));
+    const csvRows = ['\uFEFF' + headers.join(',')];
 
-    currentMembers.forEach(m => {
+    rows.forEach(m => {
       const esc = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
-      
-      const row = [
-        esc(m.timestamp), 
-        esc(m.name), 
-        esc(m.year), 
-        esc(m.section), 
-        esc(m.course), 
-        esc(m.subOrgs), 
-        esc(m.email), 
+      csvRows.push([
+        esc(m.timestamp),
+        esc(m.name),
+        esc(m.year),
+        esc(m.section),
+        esc(m.course),
+        esc(m.subOrgs || 'N/A'), // Outputs full name in CSV for data accuracy
+        esc(m.email),
         esc(m.approvedBy)
-      ];
-      csvRows.push(row.join(','));
+      ].join(','));
     });
 
-    const csvString = csvRows.join('\n');
-    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    
-    link.setAttribute('href', url);
-    link.setAttribute('download', `ICSO_Official_Members_${new Date().toISOString().split('T')[0]}.csv`);
+
+    let suffix = 'All_Members';
+    if (currentFilter === 'none') suffix = 'No_SubOrg';
+    else if (currentFilter !== 'all') suffix = currentFilter.replace(/\s+/g, '_');
+
+    link.href = url;
+    link.download = `ICSO_${suffix}_${new Date().toISOString().split('T')[0]}.csv`;
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    
-    note('CSV Downloaded successfully!', true);
+
+    note(`CSV downloaded (${rows.length} row${rows.length === 1 ? '' : 's'}).`, true);
   };
 }
 

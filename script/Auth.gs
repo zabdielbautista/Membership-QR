@@ -12,6 +12,15 @@ const PENDING = 'Pending Registrations';
 const MEMBERS = 'Official Members';
 const LOGS    = 'Admin Logs';
 
+/* ===== Sub-Organization branding (used by welcome emails in Approved.gs) ===== */
+const SUBORG_META = {
+  'Algorithm Knights':  { logo: 'algorithm_knights.png',  color: '#a78bfa', tagline: 'DECODING EXCELLENCE' },
+  'Cybernet Rangers':   { logo: 'cybernet_rangers.png',   color: '#42b6cd', tagline: 'DEFENDING THE DIGITAL FRONTIER' },
+  'Gigahurtz Builders': { logo: 'gigahurtz_builders.png', color: '#e33b2c', tagline: 'BUILDING THE FUTURE' },
+  'AI Mentors':         { logo: 'ai_mentors.png',         color: '#f59e0b', tagline: 'MENTORING TOMORROW' }
+};
+const DEFAULT_SUBORG = { logo: 'favicon.png', color: '#42b6cd', tagline: 'ICSO ANTIPOLO CHAPTER' };
+
 const HEADERS = {
   [PENDING]: ['ID','Timestamp','Full Name','Year Level','Section','Course','Email','Status','Merch Purchase Confirmed','Approved By','Approved At','Sub-Orgs'],
   [MEMBERS]: ['Timestamp','Full Name','Year Level','Section','Course','Email','Approved By','Approved At','Sub-Orgs'],
@@ -48,12 +57,12 @@ function setup() {
   });
 }
 
-/** Run this ONCE (Run > addSubOrgColumn) on an existing spreadsheet to add the new "Sub-Orgs" column. */
+/** Run this ONCE (Run > addSubOrgColumn) on an existing spreadsheet to add the "Sub-Orgs" column. */
 function addSubOrgColumn() {
   [PENDING, MEMBERS].forEach(n => {
     const s = sheet_(n);
     if (!s) return;
-    const col = HEADERS[n].length;               // Sub-Orgs is the last column
+    const col = HEADERS[n].length;
     if (s.getMaxColumns() < col) s.insertColumnsAfter(s.getMaxColumns(), col - s.getMaxColumns());
     s.getRange(1, col).setValue('Sub-Orgs').setFontWeight('bold');
     s.getRange(1, col, s.getMaxRows(), 1).setNumberFormat('@');
@@ -104,6 +113,80 @@ function admin_(token) {
   return who;
 }
 
+/* ===== Techy email templates (no profile image — OTP/2FA only) ===== */
+function otpEmailHtml_(name, otp) {
+  return `
+  <div style="background:#09151e;padding:40px 10px;font-family:'Segoe UI',Arial,sans-serif;color:#edf5f8;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0"
+      style="max-width:520px;margin:0 auto;background:#10232e;border:1px solid #2b4654;border-radius:14px;overflow:hidden;">
+      <tr>
+        <td style="background:linear-gradient(135deg,#123b50 0%,#0b1821 100%);padding:36px 20px 28px;text-align:center;border-bottom:3px solid #42b6cd;">
+          <div style="font-size:10px;letter-spacing:4px;color:#42b6cd;font-weight:800;margin-bottom:10px;">ICSO // SECURE ACCESS</div>
+          <h1 style="margin:0;color:#ffffff;font-size:22px;letter-spacing:1px;text-transform:uppercase;">Membership Verification</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:32px 28px;">
+          <p style="font-size:16px;margin:0 0 12px;">Hi <b>${name}</b>,</p>
+          <p style="color:#a4bbc5;font-size:14px;line-height:1.7;margin:0 0 20px;">
+            Welcome to the ICSO ORGANIZATION! To complete your registration, enter the 6-digit verification code below.
+          </p>
+          <div style="background:#09151e;border:1px dashed #e33b2c;border-radius:10px;padding:22px;text-align:center;margin:0 0 20px;">
+            <div style="font-size:10px;letter-spacing:3px;color:#e33b2c;font-weight:800;margin-bottom:8px;">YOUR CODE</div>
+            <span style="font-size:38px;font-weight:800;letter-spacing:10px;color:#ffffff;">${otp}</span>
+          </div>
+          <p style="color:#6b8a99;font-size:12px;text-align:center;margin:0;line-height:1.5;">
+            This code expires in <b style="color:#ff7770;">15 minutes</b>.<br>
+            If you didn't request this, you can safely ignore this email.
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="background:#0b1821;padding:16px;text-align:center;font-size:11px;color:#6b8a99;border-top:1px solid #2b4654;letter-spacing:1px;">
+          © ${new Date().getFullYear()} ICSO ANTIPOLO CHAPTER • ALL RIGHTS RESERVED
+        </td>
+      </tr>
+    </table>
+  </div>`;
+}
+
+function admin2FAEmailHtml_(who, otp) {
+  return `
+  <div style="background:#09151e;padding:40px 10px;font-family:'Segoe UI',Arial,sans-serif;color:#edf5f8;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0"
+      style="max-width:520px;margin:0 auto;background:#10232e;border:1px solid #2b4654;border-radius:14px;overflow:hidden;">
+      <tr>
+        <td style="background:linear-gradient(135deg,#123b50 0%,#0b1821 100%);padding:36px 20px 28px;text-align:center;border-bottom:3px solid #e33b2c;">
+          <div style="font-size:10px;letter-spacing:4px;color:#e33b2c;font-weight:800;margin-bottom:10px;">ICSO // ADMIN PORTAL</div>
+          <h1 style="margin:0;color:#ffffff;font-size:22px;letter-spacing:1px;text-transform:uppercase;">Admin Authorization</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:32px 28px;">
+          <p style="font-size:16px;margin:0 0 12px;">Hello <b>${who}</b>,</p>
+          <p style="color:#a4bbc5;font-size:14px;line-height:1.7;margin:0 0 20px;">
+            A secure login was requested for your account. Use the authorization code below to access the dashboard.
+          </p>
+          <div style="background:#09151e;border:1px dashed #42b6cd;border-radius:10px;padding:22px;text-align:center;margin:0 0 20px;">
+            <div style="font-size:10px;letter-spacing:3px;color:#42b6cd;font-weight:800;margin-bottom:8px;">AUTHORIZATION CODE</div>
+            <span style="font-size:38px;font-weight:800;letter-spacing:10px;color:#ffffff;">${otp}</span>
+          </div>
+          <p style="color:#ff7770;font-size:12px;text-align:center;margin:0;line-height:1.5;">
+            If you did not request this, please secure your account immediately.<br>
+            This code expires in <b>5 minutes</b>.
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="background:#0b1821;padding:16px;text-align:center;font-size:11px;color:#6b8a99;border-top:1px solid #2b4654;letter-spacing:1px;">
+          © ${new Date().getFullYear()} ICSO ANTIPOLO CHAPTER • ALL RIGHTS RESERVED
+        </td>
+      </tr>
+    </table>
+  </div>`;
+}
+
+/* ===== Admin login (password + 2FA) ===== */
 function adminLogin(name, password) {
   const c = CacheService.getScriptCache();
   const fails = Number(c.get('fails') || 0);
@@ -125,35 +208,17 @@ function adminLogin(name, password) {
   c.put('admin_otp_name', who, 300);
 
   const senderEmail = prop_('CODE_SENDER_EMAIL');
-  const senderName = prop_('CODE_SENDER_NAME') || 'ICSO First Officer';
-  
-  const html = `
-  <div style="background-color: #09151e; padding: 40px 10px; font-family: 'Segoe UI', Arial, sans-serif; color: #edf5f8;">
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 500px; margin: 0 auto; background-color: #10232e; border: 1px solid #2b4654; border-radius: 12px; overflow: hidden;">
-      <tr>
-        <td style="background: linear-gradient(135deg, #123b50 0%, #0b1821 100%); padding: 30px 20px; text-align: center; border-bottom: 3px solid #e33b2c;">
-          <h1 style="margin: 0; color: #42b6cd; font-size: 22px; letter-spacing: 1px; text-transform: uppercase;">Admin Portal</h1>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding: 30px 25px;">
-          <p style="font-size: 16px; margin-top: 0;">Hello <b>${who}</b>,</p>
-          <p style="color: #a4bbc5; font-size: 14px; line-height: 1.6;">A secure login was requested for your account. Please use the authorization code below to access the dashboard.</p>
-          <div style="background-color: #09151e; border: 1px dashed #42b6cd; border-radius: 8px; padding: 20px; text-align: center; margin: 25px 0;">
-            <span style="font-size: 36px; font-weight: 800; letter-spacing: 8px; color: #ffffff;">${otp}</span>
-          </div>
-          <p style="color: #ff7770; font-size: 12px; text-align: center; margin-bottom: 0;">If you did not request this, please secure your account immediately.</p>
-        </td>
-      </tr>
-      <tr>
-        <td style="background-color: #0b1821; padding: 15px; text-align: center; font-size: 12px; color: #a4bbc5; border-top: 1px solid #2b4654;">
-          &copy; ${new Date().getFullYear()} ICSO Antipolo Chapter. All rights reserved.
-        </td>
-      </tr>
-    </table>
-  </div>`;
+  const senderName  = prop_('CODE_SENDER_NAME') || 'ICSO First Officer';
+  const html = admin2FAEmailHtml_(who, otp);
 
-  const sent = sendBrevoEmail_(senderEmail, prop_('BREVO_API_KEY_CODE_SENDER'), who, senderName, 'ICSO Admin Login Code', html);
+  const sent = sendBrevoEmail_(
+    senderEmail,
+    prop_('BREVO_API_KEY_CODE_SENDER'),
+    who,
+    senderName,
+    'ICSO Admin Login Code',
+    html
+  );
 
   if (!sent) {
     log_('EMAIL_ERROR', 'Failed to send Admin 2FA');
@@ -183,6 +248,7 @@ function logout(token) {
   CacheService.getScriptCache().remove('t_' + token);
 }
 
+/* ===== Student registration ===== */
 function validate_(f) {
   const first  = up_(f.firstName);
   const middle = up_(f.middleName || '');
@@ -200,7 +266,6 @@ function validate_(f) {
     course: up_(submittedCourse), email: String(f.email || '').trim().toLowerCase()
   };
 
-  // Sub-orgs: optional multi-select, only accept the known choices
   const rawSubs = Array.isArray(f.subOrgs) ? f.subOrgs : (f.subOrgs ? [f.subOrgs] : []);
   const pickedSubs = rawSubs.map(up_);
   d.subOrgs = SUB_ORGS.filter(s => pickedSubs.includes(up_(s))).join(', ');
@@ -220,7 +285,7 @@ function isDuplicate_(d) {
 }
 
 function submitRegistration(f) {
-  // ✅ HONEYPOT CHECK: Bots will fill this, humans won't.
+  // HONEYPOT CHECK: bots will fill this, humans won't.
   if (f.hp_7f3k) return { ok: false, message: 'Something went wrong. Please refresh the page and try again.' };
 
   let d; try { d = validate_(f); } catch (err) { return { ok: false, message: err.message }; }
@@ -233,35 +298,17 @@ function submitRegistration(f) {
     CacheService.getScriptCache().put('otp_' + d.email, otp, 900);
 
     const senderEmail = prop_('CODE_SENDER_EMAIL');
-    const senderName = prop_('CODE_SENDER_NAME') || 'ICSO First Officer';
+    const senderName  = prop_('CODE_SENDER_NAME') || 'ICSO First Officer';
+    const html = otpEmailHtml_(d.name, otp);
 
-    const html = `
-    <div style="background-color: #09151e; padding: 40px 10px; font-family: 'Segoe UI', Arial, sans-serif; color: #edf5f8;">
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 500px; margin: 0 auto; background-color: #10232e; border: 1px solid #2b4654; border-radius: 12px; overflow: hidden;">
-        <tr>
-          <td style="background: linear-gradient(135deg, #123b50 0%, #0b1821 100%); padding: 30px 20px; text-align: center; border-bottom: 3px solid #42b6cd;">
-            <h1 style="margin: 0; color: #ffffff; font-size: 22px; letter-spacing: 1px; text-transform: uppercase;">Membership Verification</h1>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 30px 25px;">
-            <p style="font-size: 16px; margin-top: 0;">Hi <b>${d.name}</b>,</p>
-            <p style="color: #a4bbc5; font-size: 14px; line-height: 1.6;">Welcome to the ICSO ORGANIZATION! To complete your registration, please enter the 6-digit verification code below.</p>
-            <div style="background-color: #09151e; border: 1px dashed #e33b2c; border-radius: 8px; padding: 20px; text-align: center; margin: 25px 0;">
-              <span style="font-size: 36px; font-weight: 800; letter-spacing: 8px; color: #ffffff;">${otp}</span>
-            </div>
-            <p style="color: #a4bbc5; font-size: 13px; text-align: center; margin-bottom: 0;">This code expires in 15 minutes. If you didn't request this, you can safely ignore this email.</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="background-color: #0b1821; padding: 15px; text-align: center; font-size: 12px; color: #a4bbc5; border-top: 1px solid #2b4654;">
-            &copy; ${new Date().getFullYear()} ICSO Antipolo Chapter. All rights reserved.
-          </td>
-        </tr>
-      </table>
-    </div>`;
-
-    const sent = sendBrevoEmail_(senderEmail, prop_('BREVO_API_KEY_CODE_SENDER'), d.email, senderName, 'ICSO Verification Code', html);
+    const sent = sendBrevoEmail_(
+      senderEmail,
+      prop_('BREVO_API_KEY_CODE_SENDER'),
+      d.email,
+      senderName,
+      'ICSO Verification Code',
+      html
+    );
 
     if (!sent) return { ok: false, message: 'Could not send verification email. Check API Keys.' };
     return { ok: true, needVerify: true, email: d.email };

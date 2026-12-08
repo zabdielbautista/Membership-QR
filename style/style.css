@@ -206,6 +206,17 @@ td input[type=checkbox] {
     color: #fff
 }
 
+/* Colored Initials Badge for Multi-Sub-Orgs in Admin Table */
+.init-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-right: 2px;
+}
+
 /* ===== Admin panel (body.ui) ===== */
 body.ui {
     background: var(--paper);
@@ -737,7 +748,6 @@ body.ui {
     cursor: pointer
 }
 
-/* real checkbox stays in the DOM for keyboard + screen readers, just not visible */
 .ui .formbox .suborg input {
     position: absolute;
     inset: 0;
@@ -850,5 +860,243 @@ body.ui {
 @media (max-width: 360px) {
     .suborg-grid {
         grid-template-columns: 1fr
+    }
+}
+
+/* ===== Admin filter bar (techy) ===== */
+.filter-bar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #123b50 0%, #0b1821 100%);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: visible;
+}
+
+.filter-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(66, 182, 205, 0.14), transparent 42%),
+        radial-gradient(circle, rgba(174, 226, 236, 0.14) 1px, transparent 1.6px) 0 0 / 22px 22px;
+    pointer-events: none;
+    opacity: 0.55;
+    border-radius: 12px;
+    z-index: 0;
+}
+
+.filter-toggle {
+    display: none;
+    width: 100%;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    background: rgba(9, 21, 30, 0.7);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    color: var(--tech);
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+    position: relative;
+    z-index: 1;
+}
+.filter-toggle:hover {
+    background: rgba(66, 182, 205, 0.1);
+    border-color: var(--tech);
+}
+
+.filter-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+}
+
+.filter-pill {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(9, 21, 30, 0.7);
+    color: var(--mute);
+    border: 1.5px solid var(--line);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    width: auto;
+    margin: 0;
+    letter-spacing: 0.02em;
+}
+
+.filter-pill::before {
+    content: '';
+    position: absolute;
+    top: 0; 
+    left: -100%;
+    width: 100%; 
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(66, 182, 205, 0.4), transparent);
+    transition: left 0.4s ease;
+    z-index: -1;
+}
+
+.filter-pill:hover::before {
+    left: 100%;
+}
+
+.filter-pill:hover:not(.active) {
+    border-color: var(--tech);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(66, 182, 205, 0.3), inset 0 0 8px rgba(66, 182, 205, 0.1);
+    transform: translateY(-1px);
+    text-shadow: 0 0 8px rgba(66, 182, 205, 0.6);
+}
+
+.filter-pill.active {
+    background: rgba(66, 182, 205, 0.15);
+    border-color: var(--tech);
+    color: #d6f4f8;
+    box-shadow: 0 0 14px rgba(66, 182, 205, 0.28), inset 0 0 10px rgba(66, 182, 205, 0.08);
+}
+
+.filter-pill .dot {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px currentColor;
+}
+
+.filter-search {
+    flex: 1 1 220px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.filter-search input {
+    width: 100%;
+    margin: 0;
+    padding: 0.55rem 0.8rem 0.55rem 2.1rem;
+    font-size: 0.82rem;
+    background: rgba(9, 21, 30, 0.85);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-search input:focus {
+    outline: none;
+    border-color: var(--tech);
+    box-shadow: 0 0 0 3px rgba(66, 182, 205, 0.2);
+}
+
+.filter-search::before {
+    content: "⌕";
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--mute);
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.filter-stats {
+    font-size: 0.75rem;
+    color: var(--mute);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    background: rgba(66, 182, 205, 0.08);
+    border: 1px solid rgba(66, 182, 205, 0.2);
+    white-space: nowrap;
+}
+
+.filter-stats b {
+    color: var(--tech);
+}
+
+@media (max-width: 820px) {
+    .filter-bar {
+        padding: 0.75rem;
+        overflow: visible; 
+    }
+    
+    .filter-toggle {
+        display: flex;
+        position: relative;
+        z-index: 2;
+    }
+
+    .filter-content {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        left: 0;
+        right: 0;
+        background: #0b1821;
+        border: 1px solid var(--tech);
+        border-radius: 12px;
+        padding: 1rem;
+        z-index: 100;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(66, 182, 205, 0.2);
+    }
+
+    .filter-content.active {
+        display: flex;
+    }
+
+    .filter-pills {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .filter-pill {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 0.6rem 1rem;
+    }
+
+    .filter-search {
+        flex-basis: 100%;
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    .filter-stats {
+        margin-top: 0.5rem;
+        text-align: center;
+        width: 100%;
     }
 }

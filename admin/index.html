@@ -6,7 +6,6 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Admin | ICSO Membership</title>
   
-  <!-- ✅ Added ?v=2 to force browser to update the favicon -->
   <link rel="icon" type="image/png" href="../image/favicon.png?v=2">
   <link rel="apple-touch-icon" href="../image/favicon.png?v=2">
   
@@ -103,6 +102,30 @@
 
     <p id="dm" role="status" style="min-height:1.5rem; font-weight:bold; margin-bottom:1rem;"></p>
 
+    <!-- ==== SHARED FILTER BAR (techy) ==== -->
+    <div class="filter-bar" id="filter-bar">
+      <!-- Mobile Filter Toggle -->
+      <button type="button" class="filter-toggle" id="filter-toggle">
+        <span class="toggle-icon">☷</span> Filters & Search
+      </button>
+
+      <!-- Dropdown Wrapper -->
+      <div class="filter-content" id="filter-content">
+        <div class="filter-pills" id="filter-pills">
+          <button class="filter-pill active" data-filter="all">All Sub-Orgs</button>
+          <button class="filter-pill" data-filter="Algorithm Knights"><span class="dot" style="background:#a78bfa;color:#a78bfa"></span>Algorithm Knights</button>
+          <button class="filter-pill" data-filter="Cybernet Rangers"><span class="dot" style="background:#42b6cd;color:#42b6cd"></span>Cybernet Rangers</button>
+          <button class="filter-pill" data-filter="Gigahurtz Builders"><span class="dot" style="background:#e33b2c;color:#e33b2c"></span>Gigahurtz Builders</button>
+          <button class="filter-pill" data-filter="AI Mentors"><span class="dot" style="background:#f59e0b;color:#f59e0b"></span>AI Mentors</button>
+          <button class="filter-pill" data-filter="none"><span class="dot" style="background:#a4bbc5;color:#a4bbc5"></span>No Sub-Org</button>
+        </div>
+        <div class="filter-search">
+          <input type="search" id="search-input" placeholder="Search by name, email, section, course…">
+        </div>
+        <span class="filter-stats" id="filter-stats" hidden></span>
+      </div>
+    </div>
+
     <div id="view-pending">
       <div class="bar">
         <h1>Waiting for Approval</h1>
@@ -122,7 +145,7 @@
         <h1>Official Members</h1>
         <div style="display: flex; gap: 10px; align-items: center;">
           <span class="pill" id="cnt-members"></span>
-          <button id="dl-csv" class="primary sm" style="margin: 0; padding: 0.4rem 1rem; border-radius: 6px; cursor:pointer;">Download CSV</button>
+          <button id="dl-csv" class="primary sm" style="margin: 0; padding: 0.4rem 1rem; border-radius: 6px; cursor:pointer;">Download All CSV</button>
         </div>
       </div>
       <div class="scroll">
