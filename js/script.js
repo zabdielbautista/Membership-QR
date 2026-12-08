@@ -86,6 +86,10 @@ function initRegistration() {
     go.disabled = true;
     go.textContent = 'Sending code...';
 
+    // ✅ HONEYPOT FIX: Force clear the hidden field in case the browser auto-filled it
+    const hp = f.querySelector('[name="hp_7f3k"]');
+    if (hp) hp.value = '';
+
     savedFormData = Object.fromEntries(new FormData(f));
     if (savedFormData.course === 'Other') {
       savedFormData.course = String(savedFormData.courseOther || '').trim();
@@ -142,7 +146,6 @@ function initAdmin() {
   let currentMembers = []; 
   const $ = id => document.getElementById(id);
 
-  // Initialize Audio
   const notificationSound = new Audio('../sound/notification-sound-effect.mp3');
 
   const note = (t, good) => {
@@ -150,7 +153,6 @@ function initAdmin() {
     $('dm').style.color = good ? 'var(--ok)' : 'var(--bad)';
   };
 
-  // TOAST NOTIFICATION SYSTEM
   function showToast(title, message) {
     const container = $('toast-container');
     const toast = document.createElement('div');
@@ -165,19 +167,15 @@ function initAdmin() {
     `;
     
     container.appendChild(toast);
-
-    // Trigger animation
     setTimeout(() => toast.classList.add('show'), 10);
 
-    // Play Sound
     notificationSound.currentTime = 0;
     notificationSound.play().catch(e => console.log('Audio play prevented by browser', e));
 
-    // Remove after 5 seconds
     setTimeout(() => {
       toast.classList.remove('show');
       toast.classList.add('hide');
-      setTimeout(() => toast.remove(), 400); // wait for exit animation
+      setTimeout(() => toast.remove(), 400);
     }, 5000);
   }
 
@@ -190,9 +188,9 @@ function initAdmin() {
     stopPolling();
     pollInterval = setInterval(async () => {
       if (!$('dash').hidden && !$('view-pending').hidden) {
-        await loadPending(true); // true = silent update
+        await loadPending(true);
       }
-    }, 10000); // Check every 10 seconds
+    }, 10000);
   }
 
   function signedOut(text) {
@@ -308,7 +306,6 @@ function initAdmin() {
       if (expired(r)) return;
       if (!r.ok) { if(!silent) note(r.message, false); return; }
 
-      // Check for new registrations to trigger notifications
       if (silent) {
         let hasNew = false;
         r.rows.forEach(row => {
@@ -317,11 +314,9 @@ function initAdmin() {
             showToast('New Registration!', `${row.name} has just submitted a form.`);
           }
         });
-        // If nothing new, don't re-render to prevent checkbox flickering
         if (!hasNew && $('rows-pending').children.length === r.rows.length) return;
       }
 
-      // Add all new IDs to seen set
       r.rows.forEach(row => seenIds.add(row.id));
 
       $('cnt-pending').textContent = r.rows.length ? r.rows.length + ' waiting' : 'All caught up';
@@ -388,7 +383,7 @@ function initAdmin() {
       if (expired(r)) return;
       if (!r.ok) { note(r.message, false); return; }
 
-      currentMembers = r.rows; // Save data for CSV Download
+      currentMembers = r.rows;
 
       $('cnt-members').textContent = r.rows.length + ' members';
       $('empty-members').hidden = r.rows.length > 0;
@@ -432,7 +427,6 @@ function initAdmin() {
     }
   }
 
-  // Download CSV Logic
   $('dl-csv').onclick = () => {
     if (currentMembers.length === 0) {
       note('No members to download.', false);
@@ -441,8 +435,6 @@ function initAdmin() {
 
     const headers = ['Timestamp', 'Full Name', 'Year Level', 'Section', 'Course', 'Email', 'Approved By'];
     const csvRows = [];
-    
-    // Add BOM for Excel UTF-8 compatibility
     csvRows.push('\uFEFF' + headers.join(','));
 
     currentMembers.forEach(m => {
