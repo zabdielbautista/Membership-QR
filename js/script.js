@@ -152,6 +152,15 @@ function initAdmin() {
 
   const notificationSound = new Audio('../sound/notification-sound-effect.mp3');
   
+  // Audio Unlocker for Browser Autoplay Policies
+  document.body.addEventListener('click', function unlockAudio() {
+      notificationSound.play().then(() => {
+          notificationSound.pause();
+          notificationSound.currentTime = 0;
+          document.body.removeEventListener('click', unlockAudio);
+      }).catch(() => {});
+  });
+
   // Color and Initials mapping for the Admin Table
   const SUBORG_META = {
     'Algorithm Knights': { init: 'AK', color: '#a78bfa' },
@@ -179,6 +188,8 @@ function initAdmin() {
     `;
 
     container.appendChild(toast);
+    
+    // Trigger animation
     setTimeout(() => toast.classList.add('show'), 10);
 
     notificationSound.currentTime = 0;
@@ -202,7 +213,7 @@ function initAdmin() {
       if (!$('dash').hidden && !$('view-pending').hidden) {
         await loadPending(true);
       }
-    }, 10000);
+    }, 10000); // Checks every 10 seconds
   }
 
   function signedOut(text) {
