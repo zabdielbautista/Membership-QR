@@ -210,7 +210,8 @@ function initAdmin() {
   function startPolling() {
     stopPolling();
     pollInterval = setInterval(async () => {
-      if (!$('dash').hidden && !$('view-pending').hidden) {
+      // UPDATED: Now it checks for new registrations regardless of which tab you are on
+      if (!$('dash').hidden) {
         await loadPending(true);
       }
     }, 10000); // Checks every 10 seconds
@@ -448,6 +449,7 @@ function initAdmin() {
             showToast('New Registration!', `${row.name} has just submitted a form.`);
           }
         });
+        // If there are no new registrations and the row count matches, don't re-render
         if (!hasNew && $('rows-pending').children.length === applyFilter(r.rows).length) {
           pendingRows = r.rows;
           return;
@@ -456,7 +458,11 @@ function initAdmin() {
 
       r.rows.forEach(row => seenIds.add(row.id));
       pendingRows = r.rows;
-      renderPending();
+      
+      // Only re-render if we are on the pending tab
+      if (!$('view-pending').hidden) {
+        renderPending();
+      }
     } catch (x) {
       if (!silent) note('Could not load registrations.', false);
     }
@@ -480,7 +486,6 @@ function initAdmin() {
 
       [row.name, row.year, row.section, row.course, displaySubOrgs, row.email].forEach((v, i) => {
         const td = document.createElement('td');
-        // Use innerHTML for sub-orgs (index 4) to render badges, textContent for others
         if (i === 4) {
           td.innerHTML = v;
           td.title = fullSubOrgs;
@@ -621,7 +626,7 @@ function initAdmin() {
         esc(m.year),
         esc(m.section),
         esc(m.course),
-        esc(m.subOrgs || 'N/A'), // Outputs full name in CSV for data accuracy
+        esc(m.subOrgs || 'N/A'),
         esc(m.email),
         esc(m.approvedBy)
       ].join(','));
