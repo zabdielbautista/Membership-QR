@@ -114,7 +114,6 @@ function adminLogin(name, password) {
   const senderEmail = prop_('CODE_SENDER_EMAIL');
   const senderName = prop_('CODE_SENDER_NAME') || 'ICSO First Officer';
   
-  // NO IMAGE HERE
   const html = `
   <div style="background-color: #09151e; padding: 40px 10px; font-family: 'Segoe UI', Arial, sans-serif; color: #edf5f8;">
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 500px; margin: 0 auto; background-color: #10232e; border: 1px solid #2b4654; border-radius: 12px; overflow: hidden;">
@@ -141,7 +140,7 @@ function adminLogin(name, password) {
     </table>
   </div>`;
 
-  const sent = sendBrevoEmail_(senderEmail, prop_('BREVO_API_KEY_CODE_SENDER'), who, senderName, 'Admin Login Authorization', html);
+  const sent = sendBrevoEmail_(senderEmail, prop_('BREVO_API_KEY_CODE_SENDER'), who, senderName, 'ICSO Admin Login Code', html);
 
   if (!sent) {
     log_('EMAIL_ERROR', 'Failed to send Admin 2FA');
@@ -203,6 +202,7 @@ function isDuplicate_(d) {
 }
 
 function submitRegistration(f) {
+  // ✅ HONEYPOT CHECK: Bots will fill this, humans won't.
   if (f.hp_7f3k) return { ok: false, message: 'Something went wrong. Please refresh the page and try again.' };
 
   let d; try { d = validate_(f); } catch (err) { return { ok: false, message: err.message }; }
@@ -217,7 +217,6 @@ function submitRegistration(f) {
     const senderEmail = prop_('CODE_SENDER_EMAIL');
     const senderName = prop_('CODE_SENDER_NAME') || 'ICSO First Officer';
 
-    // NO IMAGE HERE
     const html = `
     <div style="background-color: #09151e; padding: 40px 10px; font-family: 'Segoe UI', Arial, sans-serif; color: #edf5f8;">
       <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 500px; margin: 0 auto; background-color: #10232e; border: 1px solid #2b4654; border-radius: 12px; overflow: hidden;">

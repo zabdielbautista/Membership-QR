@@ -33,7 +33,6 @@ function resendEmail(token, email) {
   const senderEmail = prop_('APPROVED_SENDER_EMAIL');
   const senderName = prop_('APPROVED_SENDER_NAME') || 'ICSO Second Officer';
 
-  // NO IMAGE HERE
   const html = `
   <div style="background-color: #09151e; padding: 40px 10px; font-family: 'Segoe UI', Arial, sans-serif; color: #edf5f8;">
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 500px; margin: 0 auto; background-color: #10232e; border: 1px solid #2b4654; border-radius: 12px; overflow: hidden;">
@@ -95,7 +94,6 @@ function approveRegistration(token, id, merchConfirmed) {
     const senderEmail = prop_('APPROVED_SENDER_EMAIL');
     const senderName = prop_('APPROVED_SENDER_NAME') || 'ICSO Second Officer';
 
-    // NO IMAGE HERE
     const html = `
     <div style="background-color: #09151e; padding: 40px 10px; font-family: 'Segoe UI', Arial, sans-serif; color: #edf5f8;">
       <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 500px; margin: 0 auto; background-color: #10232e; border: 1px solid #2b4654; border-radius: 12px; overflow: hidden;">
