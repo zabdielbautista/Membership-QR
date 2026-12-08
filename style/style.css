@@ -26,11 +26,6 @@ body {
     font: 16px/1.5 "Segoe UI", system-ui, sans-serif
 }
 
-.strip {
-    height: 14px;
-    background: linear-gradient(90deg, var(--tech) 0 62%, var(--accent) 62%)
-}
-
 main {
     max-width: 30rem;
     margin: 0 auto;
@@ -90,12 +85,17 @@ button {
     font: inherit;
     font-weight: 700;
     width: 100%;
-    padding: .85rem 1.1rem;
+    padding: 0.6rem 1rem;
     border: 0;
     border-radius: 6px;
     background: var(--accent);
     color: #fff;
-    cursor: pointer
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background: #c52f23;
 }
 
 button:disabled {
@@ -153,6 +153,10 @@ button:disabled {
     border: 1.5px solid var(--line)
 }
 
+.ghost:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.05);
+}
+
 .scroll {
     overflow-x: auto;
     background: var(--sheet);
@@ -168,7 +172,7 @@ table {
 
 th,
 td {
-    padding: .7rem .8rem;
+    padding: .5rem .6rem;
     text-align: left;
     border-bottom: 1px solid var(--line);
     vertical-align: middle
@@ -180,15 +184,16 @@ th {
 }
 
 td input[type=checkbox] {
-    width: 1.35rem;
-    height: 1.35rem;
-    margin: 0
+    width: 1.2rem;
+    height: 1.2rem;
+    margin: 0;
+    accent-color: var(--accent)
 }
 
 .sm {
-    padding: .45rem .85rem;
-    font-size: .9rem;
-    margin-right: .4rem
+    padding: .35rem .7rem;
+    font-size: .8rem;
+    margin-right: .2rem
 }
 
 .sm.ok {
@@ -213,12 +218,11 @@ body.ui {
     letter-spacing: -.02em
 }
 
-/* FIXED DESKTOP VIEWPORT ISSUE HERE */
 .split {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     height: 100vh;
-    overflow: hidden; 
+    overflow: hidden;
 }
 
 .brandpanel {
@@ -245,36 +249,6 @@ body.ui {
         linear-gradient(45deg, transparent 49.6%, rgba(66, 182, 205, .08) 50%, transparent 50.4%) 0 0/76px 76px;
     -webkit-mask-image: linear-gradient(160deg, #000 5%, transparent 88%);
     mask-image: linear-gradient(160deg, #000 5%, transparent 88%)
-}
-
-.brandpanel::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: .28;
-    background:
-        linear-gradient(90deg, transparent 0 50%, rgba(112, 201, 217, .8) 50% 91%, transparent 91%) 0 19%/100% 1px no-repeat,
-        linear-gradient(180deg, transparent 0 19%, rgba(112, 201, 217, .8) 19% 31%, transparent 31%) 72% 0/1px 100% no-repeat,
-        linear-gradient(90deg, transparent 0 72%, rgba(112, 201, 217, .8) 72% 92%, transparent 92%) 0 31%/100% 1px no-repeat,
-        linear-gradient(180deg, transparent 0 31%, rgba(112, 201, 217, .8) 31% 39%, transparent 39%) 90% 0/1px 100% no-repeat,
-        linear-gradient(90deg, transparent 0 49%, rgba(112, 201, 217, .65) 49% 84%, transparent 84%) 0 51%/100% 1px no-repeat,
-        linear-gradient(180deg, transparent 0 51%, rgba(112, 201, 217, .65) 51% 62%, transparent 62%) 64% 0/1px 100% no-repeat,
-        linear-gradient(90deg, transparent 0 64%, rgba(112, 201, 217, .65) 64% 93%, transparent 93%) 0 62%/100% 1px no-repeat,
-        linear-gradient(90deg, transparent 0 52%, rgba(112, 201, 217, .55) 52% 91%, transparent 91%) 0 78%/100% 1px no-repeat,
-        linear-gradient(180deg, transparent 0 67%, rgba(112, 201, 217, .55) 67% 78%, transparent 78%) 61% 0/1px 100% no-repeat,
-        linear-gradient(90deg, transparent 0 61%, rgba(112, 201, 217, .55) 61% 78%, transparent 78%) 0 67%/100% 1px no-repeat,
-        linear-gradient(180deg, transparent 0 78%, rgba(112, 201, 217, .55) 78% 86%, transparent 86%) 90% 0/1px 100% no-repeat,
-        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 50% 19%/6px 6px no-repeat,
-        radial-gradient(circle, #e33b2c 0 2px, transparent 3px) 72% 19%/6px 6px no-repeat,
-        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 90% 31%/6px 6px no-repeat,
-        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 49% 51%/6px 6px no-repeat,
-        radial-gradient(circle, #e33b2c 0 2px, transparent 3px) 64% 62%/6px 6px no-repeat,
-        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 93% 62%/6px 6px no-repeat,
-        radial-gradient(circle, #e33b2c 0 2px, transparent 3px) 52% 78%/6px 6px no-repeat,
-        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 61% 67%/6px 6px no-repeat,
-        radial-gradient(circle, #b9edf2 0 2px, transparent 3px) 90% 86%/6px 6px no-repeat
 }
 
 .brandpanel>* {
@@ -345,7 +319,7 @@ body.ui {
     gap: .7rem;
     font-weight: 800;
     font-size: 1.1rem;
-    min-width: 0; 
+    min-width: 0;
 }
 
 .mark {
@@ -359,7 +333,6 @@ body.ui {
     box-shadow: 0 0 18px rgba(66, 182, 205, .2)
 }
 
-/* FIXED DESKTOP VIEWPORT ISSUE HERE */
 .formpanel {
     display: grid;
     place-items: center;
@@ -435,7 +408,7 @@ body.ui {
 }
 
 .primary {
-    padding: .9rem 1rem;
+    padding: .8rem 1rem;
     border-radius: 8px;
     background: var(--accent);
     color: #fff
@@ -443,12 +416,6 @@ body.ui {
 
 .primary:hover:not(:disabled) {
     background: #c52f23
-}
-
-.fine {
-    margin: 1.5rem 0 0;
-    color: var(--mute);
-    font-size: .85rem
 }
 
 .appbar {
@@ -497,7 +464,7 @@ body.ui {
 }
 
 .ui .bar h1 {
-    font-size: 1.5rem
+    font-size: 1.3rem
 }
 
 .pill {
@@ -513,26 +480,19 @@ body.ui {
     background: #142a36;
     font-weight: 700;
     white-space: nowrap;
-    font-size: 10px
-}
-
-.ui tbody tr:hover {
-    background: #142630
+    font-size: 11px;
+    padding: 0.4rem;
 }
 
 .ui td {
-    padding: .45rem .5rem;
-    font-size: 10px;
-    white-space: nowrap
+    padding: .3rem .4rem;
+    font-size: 11px;
+    white-space: nowrap;
 }
 
 .ui td .sm {
-    padding: .35rem .5rem;
-    font-size: 10px
-}
-
-td input[type=checkbox] {
-    accent-color: var(--accent)
+    padding: .25rem .4rem;
+    font-size: 10px;
 }
 
 .steps {
@@ -579,17 +539,86 @@ td input[type=checkbox] {
     margin-bottom: 1rem
 }
 
-/* MOBILE FIX */
+/* ===== CUSTOM TOAST NOTIFICATIONS ===== */
+#toast-container {
+    position: fixed;
+    top: 1.5rem;
+    left: 1.5rem;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    pointer-events: none;
+}
+
+.toast {
+    background: #10232e;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--tech);
+    border-radius: 8px;
+    padding: 1rem;
+    width: 320px;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transform: translateX(-150%);
+    opacity: 0;
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+    pointer-events: auto;
+}
+
+.toast.show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.toast.hide {
+    transform: translateX(-150%);
+    opacity: 0;
+    transition: transform 0.4s ease-in, opacity 0.4s ease-in;
+}
+
+.toast-icon {
+    background: rgba(66, 182, 205, 0.1);
+    color: var(--tech);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.toast-content {
+    flex: 1;
+}
+
+.toast-content h4 {
+    margin: 0 0 0.2rem;
+    font-size: 0.9rem;
+    color: #fff;
+    font-weight: 700;
+}
+
+.toast-content p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--mute);
+    line-height: 1.3;
+}
+
 @media (max-width:860px) {
     .split {
         grid-template-columns: 1fr;
         grid-template-rows: auto 1fr;
-        height: auto; /* Overrides desktop fixed height */
+        height: auto;
         overflow: visible;
     }
 
     .formpanel {
-        height: auto; /* Overrides desktop fixed height */
+        height: auto;
         place-items: start center;
         padding-top: 2rem
     }
@@ -599,37 +628,13 @@ td input[type=checkbox] {
         padding: 1.1rem 1.25rem
     }
 
-    .brandpanel::after {
-        content: "";
-        position: absolute;
-        inset: 0 0 0 24%;
-        z-index: 0;
-        pointer-events: none;
-        opacity: .45;
-        background:
-            linear-gradient(90deg, rgba(66, 182, 205, .38), rgba(66, 182, 205, .38)) left 24%/80% 1px no-repeat,
-            linear-gradient(0deg, rgba(66, 182, 205, .32), rgba(66, 182, 205, .32)) 30% 24%/1px 52% no-repeat,
-            linear-gradient(90deg, rgba(66, 182, 205, .38), rgba(66, 182, 205, .38)) 30% 76%/48% 1px no-repeat,
-            linear-gradient(0deg, rgba(66, 182, 205, .32), rgba(66, 182, 205, .32)) 78% 48%/1px 28% no-repeat,
-            radial-gradient(circle, #b9edf2 1px, transparent 2px) 0 24%/5px 5px no-repeat,
-            radial-gradient(circle, #e33b2c 1px, transparent 2px) 30% 24%/5px 5px no-repeat,
-            radial-gradient(circle, #b9edf2 1px, transparent 2px) 30% 76%/5px 5px no-repeat,
-            radial-gradient(circle, #e33b2c 1px, transparent 2px) 78% 76%/5px 5px no-repeat;
-        -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%);
-        mask-image: linear-gradient(90deg, transparent, #000 35%)
-    }
-
-    .brandpanel > * {
-        z-index: 1
-    }
-
     .panel-kicker,
     .brandpanel h2,
     .brandpanel p {
         display: none
     }
 
-    .brandpanel > div:last-child {
+    .brandpanel>div:last-child {
         position: static
     }
 
@@ -677,6 +682,18 @@ td input[type=checkbox] {
         width: 1.35rem;
         height: 1.35rem;
         font-size: .7rem
+    }
+
+    #toast-container {
+        top: 1rem;
+        left: 1rem;
+        right: 1rem;
+        align-items: center;
+    }
+
+    .toast {
+        width: 100%;
+        max-width: 350px;
     }
 }
 

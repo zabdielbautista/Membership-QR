@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Admin | Algorithm Knights</title>
+  <title>Admin | ICSO Membership</title>
   
   <link rel="icon" type="image/png" href="../image/favicon.png">
   <link rel="apple-touch-icon" href="../image/favicon.png">
@@ -16,11 +16,12 @@
 </head>
 <body class="ui">
 
+<!-- REAL-TIME NOTIFICATION CONTAINER -->
+<div id="toast-container"></div>
 
-  
 <div id="login" class="split">
   <aside class="brandpanel">
-    <div class="brand"><img class="mark" src="../image/favicon.png" alt="ICSO Logo">ICSO Antipolo Membership Form</div>
+    <div class="brand"><img class="mark" src="../image/favicon.png" alt="ICSO Logo">ICSO Membership Form</div>
     <div>
       <div class="panel-kicker" aria-hidden="true">ICSO // ANTIPOLO CHAPTER</div>
       <h2>Membership desk</h2>
@@ -51,8 +52,6 @@
     </div>
   </aside>
 
-
-
   <section class="formpanel">
     <div class="formbox">
       <div id="login-wrap">
@@ -60,7 +59,7 @@
         <p class="lead">Use your officer email and admin password.</p>
         <form id="lf">
           <label>Officer Email
-            <input id="n" autocomplete="username" maxlength="50" placeholder="ics@icso.org" required>
+            <input id="n" autocomplete="username" maxlength="50" placeholder="isco1212@.org" required>
           </label>
           <label>Password
             <span class="pw">
@@ -75,7 +74,7 @@
 
       <div id="2fa-wrap" hidden>
         <h1>Check your email</h1>
-        <p class="lead">A 6-digit code was sent to your Brevo sender email. Enter it below to verify.</p>
+        <p class="lead">A 6-digit code was sent to your sender email. Enter it below to verify.</p>
         <form id="v2faf">
           <label>Verification Code
             <input id="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required style="font-size: 1.5rem; letter-spacing: 5px; text-align: center;">
@@ -96,10 +95,10 @@
   </header>
 
   <main class="wide">
-    <div class="tabs" style="display: flex; gap: 10px; margin-bottom: 1rem; border-bottom: 2px solid var(--line); padding-bottom: 10px;">
-      <button id="tab-pending" class="sm primary" style="padding: 0.6rem 1.2rem; border-radius: 6px; cursor:pointer;">Pending Registrations</button>
-      <button id="tab-members" class="sm ghost" style="padding: 0.6rem 1.2rem; border-radius: 6px; cursor:pointer;">Approved Members</button>
-      <button id="rf" class="ghost sm" style="margin-left: auto;">Refresh List</button>
+    <div class="tabs" style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 2px solid var(--line); padding-bottom: 10px;">
+      <button id="tab-pending" class="sm primary" style="padding: 0.4rem 1rem; border-radius: 6px; cursor:pointer;">Pending</button>
+      <button id="tab-members" class="sm ghost" style="padding: 0.4rem 1rem; border-radius: 6px; cursor:pointer;">Members</button>
+      <button id="rf" class="ghost sm" style="margin-left: auto; padding: 0.3rem 0.8rem;">Refresh</button>
     </div>
 
     <p id="dm" role="status" style="min-height:1.5rem; font-weight:bold; margin-bottom:1rem;"></p>
@@ -121,7 +120,11 @@
     <div id="view-members" hidden>
       <div class="bar">
         <h1>Official Members</h1>
-        <span class="pill" id="cnt-members"></span>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <span class="pill" id="cnt-members"></span>
+          <!-- DOWNLOAD CSV BUTTON -->
+          <button id="dl-csv" class="primary sm" style="margin: 0; padding: 0.4rem 1rem; border-radius: 6px; cursor:pointer;">Download CSV</button>
+        </div>
       </div>
       <div class="scroll">
         <table>

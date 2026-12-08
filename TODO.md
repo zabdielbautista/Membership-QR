@@ -38,9 +38,9 @@
 //notes
 [✅] change logo/favicon to ICSO
 [✅] change title/headings to "ICSO MEMBERSHIP FORM"
-change UI/Buttons scale (Make it smaller for better fitting on screen)
-- Make the notifications/approval to REALTIME no need to refresh
-- Change email sender name to ICSO
-- Make 2 more admin accounts for (marcusgozon9303@gmail.com, sairon991@gmail.com, )
-- compute email sent per day estimated
-- separate the email sender for email confirmation and welcome to ICSO email
+[✅] change UI/Buttons scale (Make it smaller for better fitting on screen)
+[✅] Make the notifications/approval to REALTIME no need to refresh
+[✅] Change email sender name to ICSO
+[✅] Make 2 more admin accounts for (marcusgozon9303@gmail.com, sairon991@gmail.com, )
+[✅] compute email sent per day estimated
+[✅] separate the email sender for email confirmation and welcome to ICSO email
