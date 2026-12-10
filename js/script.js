@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxtjotfJCsCOmZL3AYBrpl-Fz_pYRsB17ZNzHQg3IPI1lvTw-QCPUJOlkerPK9fa7VCvg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxtjotfJCsCOmZL3AYBrpl-Fz_pYRsB17ZNzHQg3IPI1lvTw-QCPUJOlkerPK9fa7VCg/exec';
 
 let pollInterval = null;
 
@@ -119,6 +119,7 @@ function initAdmin() {
   let currentSearch = '';
   const PAGE_SIZE = 20;
   let currentPage = 1;
+  let unreadCount = 0;
 
   const $ = id => document.getElementById(id);
   const notificationSound = new Audio('../sound/notification-sound-effect.mp3');
@@ -142,16 +143,41 @@ function initAdmin() {
     toast.className = 'toast';
     toast.innerHTML = `<div class="toast-icon">🔔</div><div class="toast-content"><h4>${title}</h4><p>${message}</p></div>`;
     container.appendChild(toast);
+    
     setTimeout(() => toast.classList.add('show'), 10);
+    
+    // Play Sound
     notificationSound.currentTime = 0;
     notificationSound.play().catch(e => console.log('Audio play prevented', e));
-    setTimeout(() => { toast.classList.remove('show'); toast.classList.add('hide'); setTimeout(() => toast.remove(), 400); }, 5000);
+    
+    // Remove Toast
+    setTimeout(() => { 
+      toast.classList.remove('show'); 
+      toast.classList.add('hide'); 
+      setTimeout(() => toast.remove(), 400); 
+    }, 5000);
+
+    // Update Tab Title if user is on a different tab
+    if (document.hidden) {
+      unreadCount++;
+      document.title = `(${unreadCount}) New Registration!`;
+    }
   }
 
   function stopPolling() { if (pollInterval) clearInterval(pollInterval); pollInterval = null; }
+  
   function startPolling() {
     stopPolling();
     pollInterval = setInterval(async () => { if (!$('dash').hidden) await loadPending(true); }, 10000);
+    
+    // Instantly fetch and reset title when the user switches back to this tab
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        document.title = 'Admin | ICSO Membership';
+        unreadCount = 0;
+        if (!$('dash').hidden) loadPending(true);
+      }
+    });
   }
 
   function signedOut(text) {
@@ -377,11 +403,21 @@ function initAdmin() {
       const r = await api('pending', { token: T });
       if (expired(r)) return;
       if (!r.ok) { if (!silent) note(r.message, false); return; }
+      
       if (silent) {
         let hasNew = false;
-        r.rows.forEach(row => { if (!seenIds.has(row.id)) { hasNew = true; showToast('New Registration!', `${row.name} just submitted a form.`); } });
-        if (!hasNew && $('rows-pending').children.length === applyFilter(r.rows).length) { pendingRows = r.rows; return; }
+        r.rows.forEach(row => { 
+            if (!seenIds.has(row.id)) { 
+                hasNew = true; 
+                showToast('New Registration!', `${row.name} just submitted a form.`); 
+            } 
+        });
+        if (!hasNew && $('rows-pending').children.length === applyFilter(r.rows).length) { 
+            pendingRows = r.rows; 
+            return; 
+        }
       }
+      
       r.rows.forEach(row => seenIds.add(row.id));
       pendingRows = r.rows;
       if (!$('view-pending').hidden) renderPending();
@@ -400,7 +436,6 @@ function initAdmin() {
     const reqSubOrg = $('walkin-req-suborg').checked;
 
     if (reqSubOrg && subOrgs.length === 0) {
-      // ERROR MESSAGE FIXED: Removed "or turn off requirement"
       msg.textContent = 'Select at least 1 sub-org.'; 
       btn.disabled = false; btn.textContent = 'Add walk-in'; return;
     }
@@ -415,13 +450,11 @@ function initAdmin() {
       if (expired(r)) return;
       
       if (r.ok) { 
-        // Save toggle state
         const keepEmailState = $('walkin-req-email').checked;
         const keepSubOrgState = $('walkin-req-suborg').checked;
 
-        f.reset(); // Clear text
+        f.reset(); 
 
-        // Restore toggles
         $('walkin-req-email').checked = keepEmailState;
         $('walkin-req-email').dispatchEvent(new Event('change'));
         
@@ -429,6 +462,10 @@ function initAdmin() {
         $('walkin-req-suborg').dispatchEvent(new Event('change'));
 
         note(`${data.firstName} ${data.lastName} added to Pending.`, true); 
+        
+        // TRIGGER SOUND AND ANIMATION FOR WALK-IN
+        showToast('Walk-in Added', `${data.firstName} ${data.lastName} was added to Pending.`);
+
         loadPending(false); 
       }
       else msg.textContent = r.message;
@@ -581,7 +618,6 @@ function initAdmin() {
       cb.checked = String(row.subOrgs || '').toLowerCase().includes(cb.value.toLowerCase());
     });
 
-    // Reset toggles to ON by default when opening
     $('edit-req-email').checked = true;
     $('edit-req-email').dispatchEvent(new Event('change'));
     $('edit-req-suborg').checked = true;
@@ -601,7 +637,6 @@ function initAdmin() {
     const reqSubOrg = $('edit-req-suborg').checked;
 
     if (reqSubOrg && subOrgs.length === 0) {
-      // ERROR MESSAGE FIXED: Removed "or turn off requirement"
       alert('Select at least 1 sub-org.'); 
       btn.disabled = false; btn.textContent = 'Save Changes'; return;
     }
