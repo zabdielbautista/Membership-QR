@@ -89,50 +89,69 @@
             </label>
           </div>
 
-          <!-- STRICT GMAIL VALIDATION ADDED HERE -->
           <label>Email
             <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="100" placeholder="name@gmail.com" pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$" title="Please enter a valid @gmail.com address (e.g., name@gmail.com)" required>
           </label>
 
           <fieldset class="suborgs" id="suborgs">
-            <legend>Sub-organization <span class="opt">(choose all that apply)</span></legend>
+            <legend>Select at least 1 or more sub-organization <span class="opt">(required)</span></legend>
             <div class="suborg-grid">
-      <label class="suborg">
-        <input type="checkbox" name="subOrgs" value="Algorithm Knights">
-        <span class="suborg-card">
-          <span class="suborg-tick" aria-hidden="true"></span>
-          <span class="suborg-logo"><img src="image/algorithm_knights.png" alt="" onerror="this.hidden=true"></span>
-          <span class="suborg-name">Algorithm Knights</span>
-        </span>
-      </label>
-      <label class="suborg">
-        <input type="checkbox" name="subOrgs" value="Cybernet Rangers">
-        <span class="suborg-card">
-          <span class="suborg-tick" aria-hidden="true"></span>
-          <span class="suborg-logo"><img src="image/cybernet_rangers.png" alt="" onerror="this.hidden=true"></span>
-          <span class="suborg-name">Cybernet Rangers</span>
-        </span>
-      </label>
-      <label class="suborg">
-        <input type="checkbox" name="subOrgs" value="Gigahurtz Builders">
-        <span class="suborg-card">
-          <span class="suborg-tick" aria-hidden="true"></span>
-          <span class="suborg-logo"><img src="image/gigahurtz_builders.png" alt="" onerror="this.hidden=true"></span>
-          <span class="suborg-name">Gigahurtz Builders</span>
-        </span>
-      </label>
-      <label class="suborg">
-        <input type="checkbox" name="subOrgs" value="AI Mentors">
-        <span class="suborg-card">
-          <span class="suborg-tick" aria-hidden="true"></span>
-          <span class="suborg-logo"><img src="image/ai_mentors.png" alt="" onerror="this.hidden=true"></span>
-          <span class="suborg-name">AI Mentors</span>
-        </span>
-      </label>
+              
+              <label class="suborg">
+                <input type="checkbox" name="subOrgs" value="Algorithm Knights">
+                <span class="suborg-card">
+                  <span class="suborg-header">
+                    <span class="suborg-logo"><img src="image/algorithm_knights.png" alt="" onerror="this.hidden=true"></span>
+                    <span class="suborg-name">Algorithm Knights</span>
+                  </span>
+                  <span class="suborg-tag">Coding &amp; software</span>
+                  <span class="suborg-blurb">Build apps and solve coding problems.</span>
+                  <span class="suborg-tick" aria-hidden="true"></span>
+                </span>
+              </label>
+
+              <label class="suborg">
+                <input type="checkbox" name="subOrgs" value="Cybernet Rangers">
+                <span class="suborg-card">
+                  <span class="suborg-header">
+                    <span class="suborg-logo"><img src="image/cybernet_rangers.png" alt="" onerror="this.hidden=true"></span>
+                    <span class="suborg-name">Cybernet Rangers</span>
+                  </span>
+                  <span class="suborg-tag">Cybersecurity &amp; networks</span>
+                  <span class="suborg-blurb">Learn to protect systems and networks.</span>
+                  <span class="suborg-tick" aria-hidden="true"></span>
+                </span>
+              </label>
+
+              <label class="suborg">
+                <input type="checkbox" name="subOrgs" value="Gigahurtz Builders">
+                <span class="suborg-card">
+                  <span class="suborg-header">
+                    <span class="suborg-logo"><img src="image/gigahurtz_builders.png" alt="" onerror="this.hidden=true"></span>
+                    <span class="suborg-name">Gigahurtz Builders</span>
+                  </span>
+                  <span class="suborg-tag">Hardware &amp; electronics</span>
+                  <span class="suborg-blurb">Build and fix real computers and gadgets.</span>
+                  <span class="suborg-tick" aria-hidden="true"></span>
+                </span>
+              </label>
+
+              <label class="suborg">
+                <input type="checkbox" name="subOrgs" value="AI Mentors">
+                <span class="suborg-card">
+                  <span class="suborg-header">
+                    <span class="suborg-logo"><img src="image/ai_mentors.png" alt="" onerror="this.hidden=true"></span>
+                    <span class="suborg-name">AI Mentors</span>
+                  </span>
+                  <span class="suborg-tag">Artificial intelligence</span>
+                  <span class="suborg-blurb">Explore AI, machine learning and automation.</span>
+                  <span class="suborg-tick" aria-hidden="true"></span>
+                </span>
+              </label>
+
             </div>
           </fieldset>
 
-          <!-- HONEYPOT -->
           <input class="hp" name="hp_7f3k" tabindex="-1" autocomplete="off" aria-hidden="true">
           
           <p id="msg" role="alert" class="alert"></p>

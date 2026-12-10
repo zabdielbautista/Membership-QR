@@ -18,6 +18,81 @@
 
 <div id="toast-container"></div>
 
+<!-- FIXED POPOVER FOR EDIT DROPDOWN -->
+<div id="edit-popover" class="popover-menu" hidden>
+  <button class="popover-item" id="pop-resend">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    Resend Email
+  </button>
+  <button class="popover-item" id="pop-change">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Change Information
+  </button>
+</div>
+
+<!-- MODAL FOR EDITING MEMBER (UNIQUE HUD DESIGN) -->
+<div id="edit-modal" class="modal-overlay" hidden>
+  <div class="modal-content hud-modal">
+    
+    <div class="modal-header-row">
+      <h2 style="margin-top:0;">Change Information</h2>
+      <!-- SETTINGS BUTTON FOR EDIT MODAL -->
+      <button type="button" class="settings-btn" id="edit-settings-btn" title="Form Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      
+      <!-- SETTINGS POPOVER FOR EDIT MODAL -->
+      <div class="settings-popover" id="edit-settings-pop" hidden>
+        <h4>Form Settings</h4>
+        <label class="toggle-label">
+          <input type="checkbox" id="edit-req-email" checked>
+          <span class="slider"></span> Require Email
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="edit-req-suborg" checked>
+          <span class="slider"></span> Require Sub-Org
+        </label>
+      </div>
+    </div>
+
+    <form id="edit-form">
+      <input type="hidden" id="edit-id">
+
+      <div class="row">
+        <label>Full Name <span class="tag req">Required</span><input type="text" id="edit-name" required></label>
+        <label>Email <span class="tag req">Required</span><input type="email" id="edit-email" required></label>
+      </div>
+      <div class="row">
+        <label>Year <span class="tag req">Required</span>
+          <select id="edit-year" required>
+            <option value="1ST YEAR">1st Year</option>
+            <option value="2ND YEAR">2nd Year</option>
+            <option value="3RD YEAR">3rd Year</option>
+            <option value="4TH YEAR">4th Year</option>
+          </select>
+        </label>
+        <label>Section <span class="tag req">Required</span><input type="text" id="edit-section" required></label>
+      </div>
+      <label>Course <span class="tag req">Required</span><input type="text" id="edit-course" required></label>
+      
+      <fieldset class="walkin-set" style="margin-top: 1rem;">
+        <legend>Sub-orgs <span class="tag req">Required</span></legend>
+        <div class="chips">
+            <label class="chip" style="--c:#a78bfa"><input type="checkbox" name="edit-suborg" value="Algorithm Knights"><span><i></i>Algorithm Knights</span></label>
+            <label class="chip" style="--c:#42b6cd"><input type="checkbox" name="edit-suborg" value="Cybernet Rangers"><span><i></i>Cybernet Rangers</span></label>
+            <label class="chip" style="--c:#e33b2c"><input type="checkbox" name="edit-suborg" value="Gigahurtz Builders"><span><i></i>Gigahurtz Builders</span></label>
+            <label class="chip" style="--c:#f59e0b"><input type="checkbox" name="edit-suborg" value="AI Mentors"><span><i></i>AI Mentors</span></label>
+        </div>
+      </fieldset>
+
+      <div style="display:flex; gap:10px; margin-top:1.5rem;">
+        <button type="submit" class="primary" id="edit-save">Save Changes</button>
+        <button type="button" class="ghost" id="edit-cancel" style="background:transparent; color:#fff; border:1px solid var(--line);">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="login" class="split">
   <aside class="brandpanel">
     <div class="brand"><img class="mark" src="../image/favicon.png" alt="ICSO Logo">ICSO Membership Form</div>
@@ -35,18 +110,8 @@
           <path d="M105 238V181L120 166V144L141 123V96L157 80V52"/>
           <path d="M24 29H37L47 39M39 60H50M56 18H69M117 62H105M131 48H145M147 63H158"/>
         </g>
-        <g fill="#e33b2c">
-          <circle cx="24" cy="29" r="2.5"/>
-          <circle cx="56" cy="18" r="2.5"/>
-          <circle cx="131" cy="25" r="2.5"/>
-          <circle cx="157" cy="52" r="2.5"/>
-        </g>
-        <g fill="#b9edf2">
-          <circle cx="39" cy="60" r="2"/>
-          <circle cx="65" cy="87" r="2"/>
-          <circle cx="117" cy="94" r="2"/>
-          <circle cx="141" cy="123" r="2"/>
-        </g>
+        <g fill="#e33b2c"><circle cx="24" cy="29" r="2.5"/><circle cx="56" cy="18" r="2.5"/><circle cx="131" cy="25" r="2.5"/><circle cx="157" cy="52" r="2.5"/></g>
+        <g fill="#b9edf2"><circle cx="39" cy="60" r="2"/><circle cx="65" cy="87" r="2"/><circle cx="117" cy="94" r="2"/><circle cx="141" cy="123" r="2"/></g>
       </svg>
     </div>
   </aside>
@@ -95,6 +160,7 @@
 
   <main class="wide">
     <div class="tabs" style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 2px solid var(--line); padding-bottom: 10px;">
+      <button id="tab-walkin" class="sm ghost" style="padding: 0.4rem 1rem; border-radius: 6px; cursor:pointer;">Walk-in</button>
       <button id="tab-pending" class="sm primary" style="padding: 0.4rem 1rem; border-radius: 6px; cursor:pointer;">Pending</button>
       <button id="tab-members" class="sm ghost" style="padding: 0.4rem 1rem; border-radius: 6px; cursor:pointer;">Members</button>
       <button id="rf" class="ghost sm" style="margin-left: auto; padding: 0.3rem 0.8rem;">Refresh</button>
@@ -102,30 +168,114 @@
 
     <p id="dm" role="status" style="min-height:1.5rem; font-weight:bold; margin-bottom:1rem;"></p>
 
-    <!-- ==== SHARED FILTER BAR (techy) ==== -->
-    <div class="filter-bar" id="filter-bar">
-      <!-- Mobile Filter Toggle -->
-      <button type="button" class="filter-toggle" id="filter-toggle">
-        <span class="toggle-icon">☷</span> Filters & Search
-      </button>
-
-      <!-- Dropdown Wrapper -->
-      <div class="filter-content" id="filter-content">
+    <!-- FILTER BAR -->
+    <div class="filter-bar-split dotted" id="filter-bar">
+      <div class="filter-group">
         <div class="filter-pills" id="filter-pills">
           <button class="filter-pill active" data-filter="all">All Sub-Orgs</button>
-          <button class="filter-pill" data-filter="Algorithm Knights"><span class="dot" style="background:#a78bfa;color:#a78bfa"></span>Algorithm Knights</button>
-          <button class="filter-pill" data-filter="Cybernet Rangers"><span class="dot" style="background:#42b6cd;color:#42b6cd"></span>Cybernet Rangers</button>
-          <button class="filter-pill" data-filter="Gigahurtz Builders"><span class="dot" style="background:#e33b2c;color:#e33b2c"></span>Gigahurtz Builders</button>
-          <button class="filter-pill" data-filter="AI Mentors"><span class="dot" style="background:#f59e0b;color:#f59e0b"></span>AI Mentors</button>
-          <button class="filter-pill" data-filter="none"><span class="dot" style="background:#a4bbc5;color:#a4bbc5"></span>No Sub-Org</button>
+          <button class="filter-pill" data-filter="Algorithm Knights"><span class="dot" style="background:#a78bfa"></span>Algorithm Knights</button>
+          <button class="filter-pill" data-filter="Cybernet Rangers"><span class="dot" style="background:#42b6cd"></span>Cybernet Rangers</button>
+          <button class="filter-pill" data-filter="Gigahurtz Builders"><span class="dot" style="background:#e33b2c"></span>Gigahurtz Builders</button>
+          <button class="filter-pill" data-filter="AI Mentors"><span class="dot" style="background:#f59e0b"></span>AI Mentors</button>
+          <button class="filter-pill" data-filter="none"><span class="dot" style="background:#a4bbc5"></span>No Sub-Org</button>
         </div>
-        <div class="filter-search">
-          <input type="search" id="search-input" placeholder="Search by name, email, section, course…">
+        <button class="mobile-only-btn" id="btn-suborg-mobile">
+          <span class="dot" id="suborg-mobile-dot" style="background:#a4bbc5"></span>
+          <span id="suborg-mobile-label">All Sub-Orgs</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dropdown-menu" id="menu-suborg" hidden>
+          <button class="menu-item active" data-filter="all">All Sub-Orgs</button>
+          <button class="menu-item" data-filter="Algorithm Knights" style="color:#a78bfa;">Algorithm Knights</button>
+          <button class="menu-item" data-filter="Cybernet Rangers" style="color:#42b6cd;">Cybernet Rangers</button>
+          <button class="menu-item" data-filter="Gigahurtz Builders" style="color:#e33b2c;">Gigahurtz Builders</button>
+          <button class="menu-item" data-filter="AI Mentors" style="color:#f59e0b;">AI Mentors</button>
+          <button class="menu-item" data-filter="none" style="color:#a4bbc5;">No Sub-Org</button>
         </div>
-        <span class="filter-stats" id="filter-stats" hidden></span>
+      </div>
+
+      <div class="filter-group">
+        <button class="scope-btn" id="btn-scope">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span id="lbl-scope">All Fields</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:auto;"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dropdown-menu" id="menu-scope" hidden>
+          <button class="menu-item active" data-scope="all">All Fields</button>
+          <button class="menu-item" data-scope="year">Year</button>
+          <button class="menu-item" data-scope="section">Section</button>
+          <button class="menu-item" data-scope="course">Course</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <input type="search" id="search-input" placeholder="Search by name, email, section, course…">
       </div>
     </div>
 
+    <!-- WALK-IN VIEW -->
+    <div id="view-walkin" hidden>
+      
+      <div class="walkin-head-row">
+        <div class="dotted walkin-head" style="margin-bottom: 0;">
+          <h1>Walk-in Registration</h1>
+          <p>Add a student who is registering in person. No email code needed; they go straight to Pending.</p>
+        </div>
+        
+        <!-- SETTINGS BUTTON FOR WALK-IN -->
+        <button type="button" class="settings-btn" id="walkin-settings-btn" title="Form Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <!-- SETTINGS POPOVER FOR WALK-IN -->
+        <div class="settings-popover" id="walkin-settings-pop" hidden>
+          <h4>Form Settings</h4>
+          <label class="toggle-label">
+            <input type="checkbox" id="walkin-req-email" checked>
+            <span class="slider"></span> Require Email
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="walkin-req-suborg" checked>
+            <span class="slider"></span> Require Sub-Org
+          </label>
+        </div>
+      </div>
+
+      <form id="walkin-f" class="walkin-form">
+        <fieldset class="walkin-set">
+          <legend>Student</legend>
+          <div class="grid3">
+            <label>First Name <span class="tag req">Required</span><input type="text" name="firstName" required></label>
+            <label>Middle Name <span class="tag">Optional</span><input type="text" name="middleName"></label>
+            <label>Last Name <span class="tag req">Required</span><input type="text" name="lastName" required></label>
+          </div>
+          <label>Email <span class="tag req">Required</span><input type="email" name="email" required placeholder="name@gmail.com"></label>
+        </fieldset>
+        
+        <fieldset class="walkin-set">
+          <legend>School</legend>
+          <div class="grid3">
+            <label>Year Level <span class="tag req">Required</span><select name="yearLevel" required><option value="">Select</option><option value="1ST YEAR">1st Year</option><option value="2ND YEAR">2nd Year</option><option value="3RD YEAR">3rd Year</option><option value="4TH YEAR">4th Year</option></select></label>
+            <label>Course <span class="tag req">Required</span><input type="text" name="course" required placeholder="e.g. BSIT"></label>
+            <label>Section <span class="tag req">Required</span><input type="text" name="section" required></label>
+          </div>
+        </fieldset>
+        
+        <fieldset class="walkin-set">
+          <legend>Sub-orgs <span class="tag req">Required</span></legend>
+          <div class="chips">
+              <label class="chip" style="--c:#a78bfa"><input type="checkbox" name="subOrgs" value="Algorithm Knights"><span><i></i>Algorithm Knights</span></label>
+              <label class="chip" style="--c:#42b6cd"><input type="checkbox" name="subOrgs" value="Cybernet Rangers"><span><i></i>Cybernet Rangers</span></label>
+              <label class="chip" style="--c:#e33b2c"><input type="checkbox" name="subOrgs" value="Gigahurtz Builders"><span><i></i>Gigahurtz Builders</span></label>
+              <label class="chip" style="--c:#f59e0b"><input type="checkbox" name="subOrgs" value="AI Mentors"><span><i></i>AI Mentors</span></label>
+          </div>
+        </fieldset>
+        <p id="wl-msg" class="alert" role="alert"></p>
+        <button type="submit" class="primary" id="wl-btn" style="width:auto; padding: 0.6rem 2rem;">Add walk-in</button>
+      </form>
+    </div>
+
+    <!-- PENDING VIEW -->
     <div id="view-pending">
       <div class="bar">
         <h1>Waiting for Approval</h1>
@@ -140,6 +290,7 @@
       <p id="empty-pending" class="lead" hidden>No pending registrations.</p>
     </div>
 
+    <!-- MEMBERS VIEW -->
     <div id="view-members" hidden>
       <div class="bar">
         <h1>Official Members</h1>
@@ -154,6 +305,7 @@
           <tbody id="rows-members"></tbody>
         </table>
       </div>
+      <div class="pager" id="pager-members" hidden></div>
       <p id="empty-members" class="lead" hidden>No members yet.</p>
     </div>
   </main>
