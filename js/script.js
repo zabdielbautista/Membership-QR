@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxtjotfJCsCOmZL3AYBrpl-Fz_pYRsB17ZNzHQg3IPI1lvTw-QCPUJOlkerPK9fa7VCg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxtjotfJCsCOmZL3AYBrpl-Fz_pYRsB17ZNzHQg3IPI1lvTw-QCPUJOlkerPK9fa7VCvg/exec';
 
 let pollInterval = null;
 
