@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxtjotfJCsCOmZL3AYBrpl-Fz_pYRsB17ZNzHQg3IPI1lvTw-QCPUJOlkerPK9fa7VCvg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxtjotfJCsCOmZL3AYBrpl-Fz_pYRsB17ZNzHQg3IPI1lvTw-QCPUJOlkerPK9fa7VCg/exec';
 
 let pollInterval = null;
 
@@ -146,18 +146,15 @@ function initAdmin() {
     
     setTimeout(() => toast.classList.add('show'), 10);
     
-    // Play Sound
     notificationSound.currentTime = 0;
     notificationSound.play().catch(e => console.log('Audio play prevented', e));
     
-    // Remove Toast
     setTimeout(() => { 
       toast.classList.remove('show'); 
       toast.classList.add('hide'); 
       setTimeout(() => toast.remove(), 400); 
     }, 5000);
 
-    // Update Tab Title if user is on a different tab
     if (document.hidden) {
       unreadCount++;
       document.title = `(${unreadCount}) New Registration!`;
@@ -170,7 +167,6 @@ function initAdmin() {
     stopPolling();
     pollInterval = setInterval(async () => { if (!$('dash').hidden) await loadPending(true); }, 10000);
     
-    // Instantly fetch and reset title when the user switches back to this tab
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         document.title = 'Admin | ICSO Membership';
@@ -204,6 +200,8 @@ function initAdmin() {
       return String(row.section || '').toLowerCase().includes(t);
     } else if (scope === 'course') {
       return String(row.course || '').toLowerCase().includes(t);
+    } else if (scope === 'date') {
+      return String(row.timestamp || '').toLowerCase().includes(t);
     }
     return true;
   }
@@ -307,6 +305,11 @@ function initAdmin() {
         $('suborg-mobile-dot').style.background = item.style.color || '#a4bbc5';
         menuSub.hidden = true;
         currentPage = 1;
+        
+        // HIGHLIGHT ACTIVE
+        document.querySelectorAll('#menu-suborg .menu-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+
         if (!$('view-pending').hidden) renderPending(); else renderMembers();
         updateDownloadLabel();
       };
@@ -323,8 +326,13 @@ function initAdmin() {
         $('lbl-scope').textContent = item.textContent;
         menuScope.hidden = true;
         currentPage = 1;
-        const placeholders = { all: 'Search by name, email, section, course…', year: 'Search year...', section: 'Search section...', course: 'Search course...' };
+        const placeholders = { all: 'Search by name, email, section, course…', year: 'Search year...', section: 'Search section...', course: 'Search course...', date: 'Search date (YYYY-MM-DD)...' };
         $('search-input').placeholder = placeholders[currentScope];
+        
+        // HIGHLIGHT ACTIVE
+        document.querySelectorAll('#menu-scope .menu-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+
         if (!$('view-pending').hidden) renderPending(); else renderMembers();
         updateDownloadLabel();
       };
@@ -463,7 +471,6 @@ function initAdmin() {
 
         note(`${data.firstName} ${data.lastName} added to Pending.`, true); 
         
-        // TRIGGER SOUND AND ANIMATION FOR WALK-IN
         showToast('Walk-in Added', `${data.firstName} ${data.lastName} was added to Pending.`);
 
         loadPending(false); 
@@ -541,7 +548,11 @@ function initAdmin() {
     pageRows.forEach(row => {
       const tr = document.createElement('tr');
       const displaySubOrgs = formatSubOrgs(row.subOrgs); const fullSubOrgs = row.subOrgs || 'No Sub-Org';
-      [row.name, row.year, row.section, row.course, displaySubOrgs, row.email || 'N/A', row.approvedBy].forEach((v, i) => {
+      
+      // Extract just the date from the timestamp for a cleaner look
+      const dateStr = row.timestamp ? row.timestamp.split(' ')[0] : 'N/A';
+
+      [row.name, row.year, row.section, row.course, displaySubOrgs, row.email || 'N/A', dateStr, row.approvedBy].forEach((v, i) => {
         const td = document.createElement('td');
         if (i === 4) { td.innerHTML = v; td.title = fullSubOrgs; } else { td.textContent = v; }
         tr.append(td);
